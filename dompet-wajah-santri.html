@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dompet Wajah Santri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang dan rapi, seperti loket koperasi pondok yang tertib.
+   IDEA: kartu santri + bingkai pemindai di loket kasir.
+   PICTURE: bingkai kamera besar dengan sudut pemindai dan kotak nama langsung.
+   COLOUR and TYPE: hijau pondok tua, putih, aksen emas; Plus Jakarta Sans.
+   LAYOUT: bilah hijau penuh di atas, tab sesuai peran, lalu panel pemindai + panel kerja. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f8fd,#060d1f);--card:light-dark(#fff,#0b1833);--ink:light-dark(#0a1a3a,#e6eefc);--mute:light-dark(#55658a,#9fb2d6);--line:light-dark(#d8e2f1,#1a2f58);--g:#1d4f91;--g2:light-dark(#e4eefb,#14346b);--gold:#d9a21b;--bad:#c2412d;--ok:#1d8a5a;--f:"Plus Jakarta Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+header{background:var(--g);color:#fff;padding:18px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto;padding-bottom:16px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h1 small{display:block;font-size:15px;font-weight:400;opacity:.8;margin-top:6px}
+.chip{font-size:14px;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:99px;white-space:nowrap}
+.me{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.me button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;padding:8px 14px;font:600 14px var(--f);cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto}
+nav button{flex:none;background:none;border:0;color:#d6e8df;font:600 15px/1 var(--f);padding:14px 16px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.grid.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+h2{font-size:22px;margin:0 0 12px;line-height:1.2}
+h3{font-size:17px;margin:20px 0 8px}
+.mute{color:var(--mute);font-size:14px}
+.scan{position:relative;aspect-ratio:4/3;background:#0a1712;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.scan video,.scan img,.scan canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan video{transform:scaleX(-1)}.scan canvas{z-index:1;pointer-events:none}
+.scan .corner{position:absolute;inset:14%;pointer-events:none;z-index:1;
+ background:linear-gradient(var(--gold),var(--gold)) top left/34px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) top left/3px 34px no-repeat,linear-gradient(var(--gold),var(--gold)) top right/34px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) top right/3px 34px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom left/34px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom left/3px 34px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom right/34px 3px no-repeat,linear-gradient(var(--gold),var(--gold)) bottom right/3px 34px no-repeat}
+.scan .ph{color:#b9cfc4;text-align:center;padding:20px;font-size:15px;z-index:2}
+.scan .msg{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.66);color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;z-index:2}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button.b{font:600 15px/1.2 var(--f);min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--g);color:#fff;border-color:var(--g)}
+button.gold{background:var(--gold);color:#1d1600;border-color:var(--gold)}
+button.d{color:var(--bad)}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{font:16px var(--f);width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.chk input{width:22px;min-height:22px;margin-top:2px;flex:none}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.who{display:flex;gap:14px;align-items:center;padding:14px;border-radius:12px;background:var(--g2);margin-top:12px}
+.who img,.av{width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--line);flex:none;display:grid;place-items:center;font-weight:800;color:var(--mute)}
+.big{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.05;white-space:nowrap}
+.res{padding:12px 14px;border-radius:12px;margin-top:12px;font-weight:600}
+.res.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:light-dark(#0f5a3a,#8fe0b8)}
+.res.late{background:color-mix(in srgb,var(--gold) 22%,transparent);color:light-dark(#6b4c00,#ffd77a)}
+.res.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:light-dark(#8a2a1b,#ffb3a6)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td input{min-height:38px;padding:4px 8px}
+.prod{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.prod button{text-align:left;min-height:64px}
+.prod b{display:block;font-size:14px}.prod span{font-size:13px;color:var(--mute)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:24px;line-height:1.15;white-space:nowrap}
+.sbar{display:flex;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:8px}.sbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--g2);white-space:nowrap}
+.pill.H{background:color-mix(in srgb,var(--ok) 20%,transparent)}.pill.T{background:color-mix(in srgb,var(--gold) 30%,transparent)}.pill.B{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--gold);padding-left:10px;margin-top:16px}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.roles button{text-align:left;min-height:64px}.roles button span{display:block;font-weight:400;font-size:13px;opacity:.8}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}
+.dlg .card{max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.f2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.scan.busy .corner{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{inset:10%}}}
+/* analitik & wali */
+.an{margin-top:18px}.an h3{margin:18px 0 4px}
+.an .sub{font-size:14px;color:var(--mute);margin:0 0 8px}
+.hist{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:140px;border-bottom:2px solid var(--ink);padding-top:6px}
+.hist .c{height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.hist .bar{background:var(--g);border-radius:4px 4px 0 0;min-height:2px;height:0;transition:height .6s cubic-bezier(.2,.7,.2,1)}
+.hist .bar.hi{background:var(--gold)}
+.hist.stk .c{background:var(--g2);border-radius:4px 4px 0 0;overflow:hidden}
+.hist.stk .c i{display:block;width:100%}
+.hx{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:13px;text-align:center;color:var(--mute);margin-top:4px}
+.line{width:100%;height:110px;display:block;border-bottom:2px solid var(--ink)}
+.demo{background:color-mix(in srgb,var(--gold) 20%,transparent);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:12px}
+details.kid{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:12px}
+details.kid summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.pre2{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+@media(prefers-reduced-motion:reduce){.hist .bar{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="top">
+  <h1>Dompet Wajah Santri<small>Absensi dan pembayaran nontunai pondok dengan pengenalan wajah</small></h1>
+  <div class="me"><span class="chip" id="st">Memuat model AI…</span><span class="chip" id="meName" hidden></span><button id="outBtn" hidden>Keluar</button></div>
+ </div>
+ <nav role="tablist" id="nav"></nav>
+</header>
+<main>
+ <div class="grid" id="grid">
+  <div class="card" id="scanCard" hidden>
+   <div class="scan" id="scan"><video id="vid" muted playsinline autoplay hidden></video><canvas id="ov"></canvas><div class="corner"></div><div class="ph" id="ph">Menyalakan kamera…</div><div class="msg" id="smsg" hidden></div></div>
+   <div class="row">
+    <button class="b" id="camBtn">Nyalakan kamera</button>
+    <select id="camSel" aria-label="Pilih kamera" hidden style="width:auto;flex:1"></select>
+    <button class="b" id="fotoBtn" hidden>Pakai foto (cadangan)</button>
+    <input type="file" id="file" accept="image/*" capture="user" hidden>
+   </div>
+   <p class="mute" id="camNote">Kamera langsung memindai terus-menerus. Kotak hijau berarti wajah dikenali, kotak emas berarti belum terdaftar.</p>
+  </div>
+
+  <div>
+   <!-- LOGIN -->
+   <section id="t-login" class="card">
+    <h2>Masuk ke akun</h2>
+    <p class="mute" style="margin-top:-6px">Pilih jenis akun Anda.</p>
+    <div class="roles" id="roleBtns"></div>
+    <form id="loginF">
+     <div id="lgFields"></div>
+     <div class="row"><button class="b p" id="lgBtn">Masuk</button><button type="button" class="b gold" id="lgFace" hidden>Masuk dengan wajah</button><button type="button" class="b" id="lgReg" hidden>Daftar akun wali</button></div>
+     <div id="lgRes"></div>
+    </form>
+    <button type="button" class="b" id="kioskBtn" style="margin-top:6px">Absen mandiri (tanpa login)</button>
+<div style="margin-top:16px"><h3 style="margin:0 0 4px">Coba langsung tanpa kata sandi</h3><p class="mute" style="margin:0 0 8px">Akun contoh dibuat acak di peramban ini. Tekan salah satu tombol untuk masuk.</p><div class="roles" id="demoBtns"></div></div>
+   </section>
+
+   <!-- AKUN SAYA -->
+   <section id="t-akun" class="card" hidden><div id="akunBox"></div></section>
+
+   <!-- ABSEN SAYA -->
+   <section id="t-absenku" class="card" hidden>
+    <h2>Absen saya</h2>
+    <div id="meSesi"></div>
+    <div class="row"><button class="b p" id="meFace">Absen dengan wajah</button><button class="b" id="mePin">Absen dengan PIN</button></div>
+    <div id="meRes"></div>
+    <h3>Riwayat 7 hari</h3>
+    <div class="scroll"><table class="stack" id="meTbl"></table></div>
+    <p class="note">Absen dengan wajah dicocokkan dengan akun yang sedang masuk. Absen dengan PIN dicatat sebagai cadangan dan ditandai di rekap pengurus.</p>
+   </section>
+
+   <!-- KIRIM UANG -->
+   <section id="t-kirim" class="card" hidden>
+    <h2>Kirim uang ke anak</h2>
+    <label for="kSel">Penerima</label><select id="kSel"></select>
+    <div id="kInfo"></div>
+    <label for="kNom">Nominal (Rp)</label>
+    <div class="pre2" id="kPre"></div>
+    <input id="kNom" type="number" min="10000" step="5000" value="100000" inputmode="numeric">
+    <label for="kMsg">Pesan untuk anak (opsional)</label><input id="kMsg" maxlength="80">
+    <div id="kSum"></div>
+    <div class="row"><button class="b gold" id="kVa">Buat Virtual Account</button></div>
+    <div id="kBox"></div>
+    <p class="note">Biaya admin Rp2.500 ditanggung wali, di luar nominal yang diterima anak (Rp1.500 pengembang, Rp1.000 bank mitra). Virtual Account di sini simulasi; produksi memakai penyedia jasa pembayaran berizin BI.</p>
+   </section>
+
+   <!-- ABSENSI -->
+   <section id="t-absen" class="card" hidden>
+    <h2>Absensi kehadiran</h2>
+    <div id="nowSesi"></div>
+    <div class="row"><button class="b p" id="absBtn">Pindai wajah &amp; catat</button>
+     <label class="chk" style="margin:0"><input type="checkbox" id="auto" checked> Catat otomatis saat wajah dikenali</label></div>
+    <div id="absRes"></div>
+    <h3>Rekap kehadiran</h3>
+    <div class="f2">
+     <div><label for="sesi">Sesi</label><select id="sesi"></select></div>
+     <div><label for="tgl">Tanggal</label><input type="date" id="tgl"></div>
+    </div>
+    <div id="absSum"></div>
+    <div class="scroll"><table class="stack" id="absTbl"></table></div>
+   </section>
+
+   <!-- JADWAL -->
+   <section id="t-jadwal" class="card" hidden>
+    <h2>Jadwal &amp; jeda waktu absensi</h2>
+    <p class="mute">Absen sebelum <b>Batas hadir</b> tercatat <b>Hadir</b>. Setelahnya sampai <b>Tutup</b> tercatat <b>Terlambat</b>. Yang tidak memindai wajah sampai sesi ditutup tetap <b>Belum hadir</b>. Di luar jam buka–tutup, pemindaian ditolak.</p>
+    <div class="scroll"><table id="jTbl"></table></div>
+    <div class="row"><button class="b" id="jAdd">Tambah sesi</button><button class="b p" id="jSave">Simpan jadwal</button></div>
+    <div id="jRes"></div>
+   </section>
+
+   <!-- KASIR -->
+   <section id="t-kasir" class="card" hidden>
+    <h2>Kasir koperasi</h2>
+    <div class="prod" id="prod"></div>
+    <table id="cart" style="margin-top:12px"></table>
+    <div class="row" style="justify-content:space-between"><span class="mute">Total belanja</span><span class="big" id="tot">Rp0</span></div>
+    <div class="row"><button class="b p" id="payBtn">Bayar dengan wajah</button><button class="b" id="pinBtn">Bayar dengan PIN</button><button class="b d" id="clrBtn">Kosongkan</button></div>
+    <div id="payRes"></div>
+   </section>
+
+   <!-- SALDO -->
+   <section id="t-saldo" class="card" hidden>
+    <h2>Top-up dan penarikan saldo</h2>
+    <label for="sSel">Santri / ustadz</label><select id="sSel"></select>
+    <div class="row"><button class="b" id="idBtn">Kenali dari wajah</button><button class="b" id="detBtn">Lihat histori lengkap</button></div>
+    <div id="sInfo"></div>
+    <div class="f2">
+     <div><label for="nom">Nominal (Rp)</label><input id="nom" type="number" min="10000" step="5000" value="300000" inputmode="numeric"></div>
+     <div><label>&nbsp;</label><div class="row" style="margin:0"><button class="b gold" id="vaBtn">Top-up via VA</button><button class="b" id="wdBtn">Tarik</button></div></div>
+    </div>
+    <div id="vaBox"></div>
+    <p class="note">Biaya admin Rp2.500 per top-up/penarikan: Rp1.500 untuk pengembang, Rp1.000 untuk bank mitra. Virtual Account di sini hanya simulasi; produksi memakai penyedia jasa pembayaran berizin BI.</p>
+   </section>
+
+   <!-- REGISTRASI -->
+   <section id="t-santri" class="card" hidden>
+    <h2>Registrasi wajah</h2>
+    <form id="regF">
+     <div class="row" style="margin:0 0 4px"><button type="button" class="b p" data-role="santri" aria-pressed="true">Santri</button><button type="button" class="b" data-role="ustadz" aria-pressed="false">Ustadz</button></div>
+     <div class="f2">
+      <div><label for="rNama">Nama lengkap</label><input id="rNama" required></div>
+      <div><label for="rNis" id="lNis">NIS</label><input id="rNis" required></div>
+      <div><label for="rKls" id="lKls">Kelas</label><input id="rKls"></div>
+      <div><label for="rAsr" id="lAsr">Asrama</label><input id="rAsr"></div>
+      <div><label for="rPin">PIN login &amp; cadangan (4 angka)</label><input id="rPin" inputmode="numeric" pattern="\d{4}" maxlength="4" required></div>
+      <div><label for="rSaldo">Saldo awal (Rp)</label><input id="rSaldo" type="number" min="0" value="0"></div>
+     </div>
+     <label class="chk"><input type="checkbox" id="rWali" required> <span id="lWali"></span></label>
+     <p class="mute" id="rSamp">Sampel wajah: 0 / 3</p>
+     <div class="row"><button type="button" class="b gold" id="sampBtn">Rekam wajah (3 sampel)</button><button class="b p" id="saveBtn" disabled>Simpan</button></div>
+     <div id="regRes"></div>
+    </form>
+    <div class="row" style="justify-content:space-between;margin-top:22px"><h3 style="margin:0">Akun santri &amp; ustadz</h3><select id="fRole" aria-label="Saring peran" style="width:auto"><option value="">Semua</option><option value="santri">Santri</option><option value="ustadz">Ustadz</option></select></div>
+    <div class="scroll"><table class="stack" id="sTbl"></table></div>
+   </section>
+
+   <!-- STAF -->
+   <section id="t-staf" class="card" hidden>
+    <h2>Akun pengelola</h2>
+    <div class="scroll"><table class="stack" id="stTbl"></table></div>
+    <h3>Tambah akun</h3>
+    <form id="stF"><div class="f2">
+     <div><label for="stNama">Nama</label><input id="stNama" required></div>
+     <div><label for="stPeran">Peran</label><select id="stPeran"></select></div>
+     <div><label for="stUser">Nama pengguna</label><input id="stUser" required autocomplete="off"></div>
+     <div><label for="stPass">Kata sandi</label><input id="stPass" required minlength="6" autocomplete="new-password"></div>
+    </div><div class="row"><button class="b p">Tambah akun</button></div><div id="stRes"></div></form>
+   </section>
+
+   <!-- LAPORAN -->
+   <section id="t-lapor" class="card" hidden>
+    <h2>Laporan keuangan pondok</h2>
+    <div class="kpi" id="kpi"></div>
+    <h3>Riwayat transaksi</h3>
+    <div class="scroll"><table class="stack" id="tTbl"></table></div>
+    <h3>Cadangan data</h3>
+    <p class="mute">Data tersimpan di browser ini saja. Salin untuk cadangan, atau tempel cadangan lalu Pulihkan.</p>
+    <textarea id="bk" rows="3" placeholder="Tempel data cadangan di sini"></textarea>
+    <div class="row"><button class="b" id="cpBtn">Salin data</button><button class="b" id="rsBtn">Pulihkan</button><button class="b d" id="rstBtn">Hapus semua data</button></div>
+    <p class="note">Angka pengembang mengikuti artikel: langganan Rp3.000/wajah/bulan, bagi hasil 1,5% transaksi koperasi, Rp1.500 per top-up dan per penarikan. Proyeksi lengkap ada di <a href="index.html#pos" target="_top">Kalkulator Model POS Wajah</a>.</p>
+   </section>
+  </div>
+ </div>
+ <p class="note">Prototipe demonstrasi. Data dan akun disimpan lokal di browser, belum ada server, enkripsi templat, maupun deteksi liveness; jangan dipakai untuk uang sungguhan.</p>
+</main>
+
+<div class="dlg" id="dlg" hidden><div class="card" id="dlgC"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const now=()=>today()+' '+hm();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const MODEL="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/";
+const FEE=2500,DEV=1500,SHARE=.015,SUB=3000,TH=.5;
+const PRODUK=[['Air mineral 600ml',4000],['Roti isi',6000],['Nasi bungkus',12000],['Teh kotak',5000],['Buku tulis',5000],['Pulpen',3000],['Sabun mandi',4500],['Pasta gigi',9000],['Deterjen sachet',2000],['Kitab Durusul Lughah',35000],['Gorengan (3)',3000],['Susu UHT',6500]];
+const ROLE={santri:{nis:'NIS',kls:'Kelas',asr:'Asrama',ph1:'mis. 3 KMI',ph2:'mis. Asrama Al-Azhar',wali:'Wali santri telah memberi persetujuan pemrosesan data biometrik (UU No. 27/2022 PDP).'},ustadz:{nis:'NIP',kls:'Bidang / mata pelajaran',asr:'Jabatan / unit',ph1:'mis. Bahasa Arab',ph2:'mis. Pengasuh asrama',wali:'Ustadz yang bersangkutan telah memberi persetujuan pemrosesan data biometrik (UU No. 27/2022 PDP).'}};
+const RN={wali:'Wali santri',santri:'Santri',ustadz:'Ustadz',keuangan:'Administrasi keuangan',koperasi:'Koperasi',absensi:'Bagian absensi',admin:'Administrator sistem'};
+/* menu untuk tiap peran */
+const MENU={wali:['akun','kirim'],santri:['akun','absenku'],ustadz:['akun','absenku'],keuangan:['akun','saldo','santri','lapor'],koperasi:['akun','kasir'],absensi:['akun','absen','jadwal'],admin:['akun','absen','jadwal','kasir','saldo','santri','staf','lapor']};
+const TABN={kirim:'Kirim uang',absenku:'Absen saya',akun:'Akun saya',absen:'Absensi',jadwal:'Jadwal absensi',kasir:'Kasir koperasi',saldo:'Top-up & tarik',santri:'Registrasi wajah',staf:'Akun pengelola',lapor:'Laporan'};
+const CAM=new Set(['absen','absenku','kasir','saldo','santri']);
+const SESI0=[['Sholat Subuh berjamaah','semua','04:00','04:30','05:15'],['Kelas pagi (KMI)','santri','06:45','07:00','07:30'],['Jadwal mengajar pagi','ustadz','06:30','06:55','07:30'],['Kelas sore','santri','13:45','14:00','14:30'],['Sholat Maghrib berjamaah','semua','17:30','17:50','18:15'],['Belajar malam','santri','19:45','20:00','20:30'],['Rapat ustadz','ustadz','20:30','20:45','21:15']];
+const KEY='dws-v2';
+/* Akun contoh memakai PIN/kata sandi acak yang dibuat di peramban pengunjung, jadi tidak ada kredensial tetap di kode. */
+const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return a};
+const rndPin=()=>String(1000+rnd(1)[0]%9000);
+const rndPass=()=>[...rnd(12)].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
+let S;
+const seed=()=>({santri:[
+ {id:uid(),peran:'santri',nis:'2024001',nama:'Ahmad Fauzi (contoh)',kelas:'2 KMI',asrama:'Al-Azhar',pin:rndPin(),saldo:250000,desc:null,foto:'',wali:true,dibuat:now()},
+ {id:uid(),peran:'santri',nis:'2024002',nama:'Muhammad Rizki (contoh)',kelas:'3 KMI',asrama:'Syanggit',pin:rndPin(),saldo:120000,desc:null,foto:'',wali:true,dibuat:now()},
+ {id:uid(),peran:'ustadz',nis:'U-0101',nama:"Ust. Abdullah Syafi'i (contoh)",kelas:'Bahasa Arab',asrama:'Wali kelas 3 KMI',pin:rndPin(),saldo:150000,desc:null,foto:'',wali:true,dibuat:now()}],
+ absen:[],trx:[]});
+const staff0=()=>[['Administrator','admin','admin'],['Bendahara pondok','keuangan','keuangan'],['Kasir koperasi','koperasi','koperasi'],['Bagian pengasuhan','absensi','absensi']].map(([nama,user,peran])=>({id:uid(),nama,user,pass:rndPass(),peran}));
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.santri)S=seed();
+function migrate(){
+ S.santri.forEach(s=>s.peran=s.peran||'santri');
+ S.staff=S.staff||staff0();
+ S.wali=S.wali||[];
+ if(!S.waliSeeded){const a=S.santri.find(x=>x.peran==='santri');if(a)S.wali.push({id:uid(),nama:'Bapak Fauzi (contoh)',user:'wali',pass:rndPass(),peran:'wali',anak:[a.id]});S.waliSeeded=true}
+ S.sesi=S.sesi||SESI0.map(([nama,untuk,buka,hadir,tutup])=>({id:uid(),nama,untuk,buka,hadir,tutup}));
+ S.absen.forEach(a=>{a.status=a.status||'Hadir';if(!a.sesiId){const x=S.sesi.find(q=>q.nama===a.sesi);a.sesiId=x?x.id:''}});
+}
+migrate();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Penyimpanan browser tidak tersedia, data hanya bertahan sampai halaman ditutup.')}};
+
+/* ---------- sesi login ---------- */
+let ME=null; // {kind:'orang'|'staf', id}
+try{ME=JSON.parse(sessionStorage.getItem('dws-me'))}catch(e){}
+const meObj=()=>ME?(ME.kind==='orang'?S.santri.find(s=>s.id===ME.id):ME.kind==='wali'?(S.wali||[]).find(s=>s.id===ME.id):S.staff.find(s=>s.id===ME.id)):null;
+const mePeran=()=>meObj()?.peran;
+
+/* ---------- AI & pemindai (kamera langsung) ---------- */
+let ready=false,stream=null,camOn=false,camWant=false,busy=false,waiters=[];
+const st=$('#st'),scan=$('#scan'),smsg=$('#smsg'),video=$('#vid'),ov=$('#ov');
+const say=(t,keep)=>{smsg.hidden=!t;smsg.textContent=t||'';clearTimeout(say.t);if(t&&!keep)say.t=setTimeout(()=>smsg.hidden=true,4000)};
+async function load(){
+ if(!window.faceapi){st.textContent='Pustaka AI gagal dimuat (cek internet)';return}
+ try{
+  try{await faceapi.tf.setBackend('webgl')}catch(e){await faceapi.tf.setBackend('cpu')}
+  await faceapi.tf.ready();
+  st.textContent='Memuat detektor…';await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL);
+  st.textContent='Memuat landmark…';await faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL);
+  st.textContent='Memuat model pengenal (6 MB)…';await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL);
+  ready=true;st.textContent='AI siap';loop();
+ }catch(e){st.textContent='Model AI gagal dimuat: '+e.message}
+}
+load();
+const opt=()=>new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5});
+async function detect(src){
+ const all=await faceapi.detectAllFaces(src,opt()).withFaceLandmarks(true).withFaceDescriptors();
+ if(!all.length)return{err:'Wajah tidak terdeteksi. Hadapkan wajah ke kamera dengan cahaya cukup.',all};
+ const ar=x=>x.detection.box.width*x.detection.box.height;all.sort((a,b)=>ar(b)-ar(a));
+ if(all.length>1&&ar(all[1])>ar(all[0])*.45)return{err:'Terdeteksi '+all.length+' wajah. Pastikan hanya satu orang di depan kamera.',all};
+ const d=all[0],b=d.detection.box,c=document.createElement('canvas');c.width=c.height=96;
+ const m=b.width*.25,sx=Math.max(0,b.x-m),sy=Math.max(0,b.y-m),sw=b.width+2*m;
+ c.getContext('2d').drawImage(src,sx,sy,sw,sw,0,0,96,96);
+ return{desc:Array.from(d.descriptor),foto:c.toDataURL('image/jpeg',.7),score:d.detection.score,box:b,all};
+}
+async function startCam(id){
+ stopCam(true);
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('tidak didukung');
+  stream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:640,height:480}:{facingMode:'user',width:640,height:480},audio:false});
+  if(!camWant){stopCam(true);return}
+  video.srcObject=stream;video.hidden=false;await video.play();camOn=true;
+  scan.querySelectorAll('img').forEach(e=>e.remove());
+  $('#ph').hidden=true;$('#camBtn').textContent='Matikan kamera';$('#fotoBtn').hidden=true;
+  const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  const cid=stream.getVideoTracks()[0].getSettings().deviceId;
+  $('#camSel').innerHTML=cams.map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId===cid?' selected':''}>${esc(d.label||'Kamera '+(i+1))}</option>`).join('');
+  $('#camSel').hidden=cams.length<2;
+ }catch(e){
+  camOn=false;$('#ph').hidden=false;$('#fotoBtn').hidden=false;
+  const blocked=/Permission|NotAllowed|policy|tidak didukung|Security/i.test(e.name+' '+e.message);
+  $('#ph').innerHTML=blocked?'<b>Kamera langsung tidak diizinkan di sini.</b><br>Tampilan pratinjau claude.ai memblokir kamera. Buka file <b>dompet-wajah-santri.html</b> di Chrome/Edge pada laptop atau tablet, lalu izinkan kamera.':'<b>Kamera tidak ditemukan.</b><br>Sambungkan webcam lalu tekan Nyalakan kamera.';
+ }
+}
+function stopCam(quiet){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;camOn=false;video.hidden=true;ov.getContext('2d').clearRect(0,0,ov.width,ov.height);if(!quiet){$('#ph').hidden=false;$('#ph').textContent='Kamera dimatikan.';$('#camBtn').textContent='Nyalakan kamera'}}
+function needCam(on){
+ $('#scanCard').hidden=!on;$('#grid').classList.toggle('solo',!on);
+ if(on&&!camWant){camWant=true;startCam($('#camSel').value)}
+ if(!on&&camWant){camWant=false;stopCam(true)}
+}
+$('#camBtn').onclick=()=>{if(camOn){camWant=false;stopCam()}else{camWant=true;startCam($('#camSel').value)}};
+$('#camSel').onchange=e=>startCam(e.target.value);
+async function loop(){
+ for(;;){
+  if(!camOn||video.readyState<2||document.hidden){await sleep(300);continue}
+  let r;try{r=await detect(video)}catch(e){await sleep(500);continue}
+  if(!r.err)r.m=match(r.desc);
+  draw(r);
+  const w=waiters;waiters=[];w.forEach(f=>f(r));
+  onLive(r);
+  await sleep(120);
+ }
+}
+function draw(r){
+ const W=video.videoWidth,H=video.videoHeight;if(ov.width!==W){ov.width=W;ov.height=H}
+ const g=ov.getContext('2d');g.clearRect(0,0,W,H);g.lineWidth=3;g.font='600 18px "Plus Jakarta Sans",sans-serif';
+ for(const d of r.all){const b=d.detection.box,x=W-b.x-b.width,main=r.box&&b===r.box;
+  const known=main&&r.m&&r.m.s,col=known?'#22c47a':'#d9a21b';g.strokeStyle=col;g.strokeRect(x,b.y,b.width,b.height);
+  if(main){const t=known?r.m.s.nama+' · '+r.m.conf+'%':'Belum terdaftar';const tw=g.measureText(t).width+14;g.fillStyle=col;g.fillRect(x,Math.max(0,b.y-28),tw,26);g.fillStyle=known?'#04210f':'#1d1600';g.fillText(t,x+7,Math.max(0,b.y-28)+19)}}
+}
+const nextLive=()=>new Promise(r=>waiters.push(r));
+function pickPhoto(){return new Promise(res=>{const f=$('#file');f.value='';f.onchange=()=>{const file=f.files[0];if(!file)return res(null);const img=new Image();img.onload=()=>res(img);img.onerror=()=>res(null);img.src=URL.createObjectURL(file)};f.click()})}
+function showImg(img){scan.querySelectorAll('img').forEach(e=>e.remove());scan.prepend(img);$('#ph').hidden=true}
+$('#fotoBtn').onclick=async()=>{const img=await pickPhoto();if(img)showImg(img)};
+async function capture(tries=12){
+ if(!ready){say('Model AI belum siap, tunggu sebentar.');return null}
+ scan.classList.add('busy');
+ try{
+  for(let i=0;i<50&&camWant&&!camOn&&$('#fotoBtn').hidden;i++)await sleep(100);
+  if(camOn){let r;for(let i=0;i<tries;i++){r=await nextLive();if(!r.err)return r}say(r.err);return null}
+  const img=await pickPhoto();if(!img)return null;showImg(img);say('Memindai…',1);
+  const r=await detect(img);if(r.err){say(r.err);return null}say('');return r;
+ }finally{scan.classList.remove('busy')}
+}
+const dist=(a,b)=>{let s=0;for(let i=0;i<128;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s)};
+function match(desc){
+ let best=null,bd=9;
+ for(const s of S.santri)if(s.desc){const d=dist(desc,s.desc);if(d<bd){bd=d;best=s}}
+ return bd<TH?{s:best,d:bd,conf:Math.round((1-bd)*100)}:{s:null,d:bd};
+}
+async function identify(){
+ if(!S.santri.some(s=>s.desc)){say('Belum ada wajah terdaftar. Daftarkan di menu Registrasi wajah.');return null}
+ let r=await capture();if(!r)return null;
+ let m=match(r.desc);
+ for(let i=0;camOn&&!m.s&&i<6;i++){const q=await nextLive();if(!q.err){r=q;m=match(q.desc)}}
+ if(!m.s){say('Wajah tidak dikenali (jarak '+m.d.toFixed(2)+').');return{none:true}}
+ say(m.s.nama+' dikenali · kecocokan '+m.conf+'%');return m;
+}
+const av=s=>s.foto?`<img src="${esc(s.foto)}" alt="">`:`<span class="av">${esc(s.nama[0]||'?')}</span>`;
+const who=(s,extra='')=>`<div class="who">${av(s)}<div><b>${esc(s.nama)}</b> <span class="pill">${RN[s.peran]}</span><div class="mute">${ROLE[s.peran].nis} ${esc(s.nis)} · ${esc(s.kelas)} · ${esc(s.asrama)}</div>${extra}</div></div>`;
+const res=(ok,t)=>`<div class="res ${ok===1?'ok':ok===2?'late':'bad'}">${t}</div>`;
+function dialog(html,onOk){$('#dlgC').innerHTML=html;$('#dlg').hidden=false;const f=$('#dlgC form');if(f)f.onsubmit=e=>{e.preventDefault();if(onOk(f)!==false)$('#dlg').hidden=true};$$('#dlgC [data-x]').forEach(b=>b.onclick=()=>$('#dlg').hidden=true);$('#dlgC select,#dlgC input,#dlgC button')?.focus()}
+$('#dlg').onclick=e=>{if(e.target.id==='dlg')$('#dlg').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
+
+/* ---------- navigasi berdasarkan peran ---------- */
+let tab='login';
+function buildNav(){
+ const p=mePeran();
+ $('#nav').innerHTML=p?MENU[p].map(t=>`<button role="tab" data-t="${t}" aria-selected="${t===tab}">${TABN[t]}</button>`).join(''):'';
+ const o=meObj();$('#meName').hidden=$('#outBtn').hidden=!o;if(o)$('#meName').textContent=o.nama+' · '+RN[o.peran];
+}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+function show(t){
+ const p=mePeran();if(!p)t='login';else if(!MENU[p].includes(t))t=MENU[p][0];
+ tab=t;buildNav();$$('main section').forEach(s=>s.hidden=s.id!=='t-'+t);
+ needCam(CAM.has(t)||(t==='login'&&faceLogin));
+ if(p&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+ render();
+}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- login ---------- */
+const LROLES=[['santri','Santri','NIS + PIN atau wajah'],['ustadz','Ustadz','NIP + PIN atau wajah'],['keuangan','Administrasi keuangan','Bendahara pondok'],['koperasi','Koperasi','Kasir koperasi'],['wali','Wali santri','Kirim uang ke anak'],['lainnya','Lainnya','Bagian absensi, administrator']];
+let lrole='santri',faceLogin=false;
+$('#roleBtns').innerHTML=LROLES.map(([k,n,d])=>`<button type="button" class="b" data-lr="${k}" aria-pressed="false">${n}<span>${d}</span></button>`).join('');
+function setLRole(k){
+ lrole=k;faceLogin=false;if($('#lgFace'))$('#lgFace').textContent='Masuk dengan wajah';$$('[data-lr]').forEach(b=>{const on=b.dataset.lr===k;b.classList.toggle('p',on);b.setAttribute('aria-pressed',on)});
+ const orang=k==='santri'||k==='ustadz';
+ $('#lgFields').innerHTML=orang?`<label for="lgId">${ROLE[k].nis}</label><input id="lgId" required autocomplete="username"><label for="lgPw">PIN (4 angka)</label><input id="lgPw" type="password" inputmode="numeric" maxlength="4" required autocomplete="current-password">`
+  :`<label for="lgId">Nama pengguna</label><input id="lgId" required autocomplete="username"><label for="lgPw">Kata sandi</label><input id="lgPw" type="password" required autocomplete="current-password">`;
+ $('#lgFace').hidden=!orang;$('#lgReg').hidden=k!=='wali';$('#lgRes').innerHTML='';if(tab==='login')needCam(false);
+}
+function daftarWali(){dialog(`<h2>Daftar akun wali</h2><form><label for="dwN">Nama wali</label><input id="dwN" required><label for="dwU">Nama pengguna</label><input id="dwU" required autocomplete="off"><label for="dwP">Kata sandi (minimal 6 karakter)</label><input id="dwP" type="password" minlength="6" required autocomplete="new-password"><label for="dwS">NIS anak</label><input id="dwS" required><label for="dwK">PIN anak (untuk verifikasi)</label><input id="dwK" type="password" inputmode="numeric" maxlength="4" required><p class="mute" id="dwE"></p><div class="row"><button class="b p">Daftar &amp; masuk</button><button type="button" class="b" data-x>Batal</button></div></form>`,f=>{
+ const u=f.dwU.value.trim(),k=S.santri.find(x=>x.peran==='santri'&&x.nis===f.dwS.value.trim());
+ if(S.wali.some(w=>w.user===u)||S.staff.some(w=>w.user===u)){f.querySelector('#dwE').textContent='Nama pengguna sudah dipakai.';return false}
+ if(!k||k.pin!==f.dwK.value){f.querySelector('#dwE').textContent='NIS atau PIN anak tidak cocok.';return false}
+ const w={id:uid(),nama:f.dwN.value.trim(),user:u,pass:f.dwP.value,peran:'wali',anak:[k.id]};S.wali.push(w);save();login('wali',w)})}
+$('#lgReg').onclick=daftarWali;
+$('#roleBtns').onclick=e=>{const b=e.target.closest('[data-lr]');if(b)setLRole(b.dataset.lr)};
+function login(kind,o){ME={kind,id:o.id};try{sessionStorage.setItem('dws-me',JSON.stringify(ME))}catch(e){}faceLogin=false;show('akun')}
+$('#loginF').onsubmit=e=>{
+ e.preventDefault();const id=$('#lgId').value.trim(),pw=$('#lgPw').value;
+ if(lrole==='santri'||lrole==='ustadz'){
+  const o=S.santri.find(s=>s.peran===lrole&&s.nis===id);
+  if(!o||o.pin!==pw){$('#lgRes').innerHTML=res(0,ROLE[lrole].nis+' atau PIN salah.');return}
+  return login('orang',o);
+ }
+ if(lrole==='wali'){const w=S.wali.find(x=>x.user===id);if(!w||w.pass!==pw){$('#lgRes').innerHTML=res(0,'Nama pengguna atau kata sandi wali salah.');return}return login('wali',w)}
+ const o=S.staff.find(s=>s.user===id);
+ const okRole=o&&(lrole==='lainnya'?['absensi','admin'].includes(o.peran):o.peran===lrole);
+ if(!o||o.pass!==pw||!okRole){$('#lgRes').innerHTML=res(0,'Nama pengguna atau kata sandi salah untuk jenis akun ini.');return}
+ login('staf',o);
+};
+const NOFACE='Belum ada wajah yang terdaftar. Masuk dulu dengan NIS/NIP dan PIN, lalu minta admin mendaftarkan wajah di menu Registrasi wajah (tombol «Coba sebagai administrator»).';
+function faceOff(){faceLogin=false;$('#lgFace').textContent='Masuk dengan wajah';clearTimeout(faceOff.t)}
+$('#lgFace').onclick=()=>{
+ if(faceLogin){faceOff();needCam(false);$('#lgRes').innerHTML='';return}
+ if(!S.santri.some(x=>x.desc)){$('#lgRes').innerHTML=res(0,NOFACE);return}
+ faceLogin=true;needCam(true);streak={id:null,n:0};$('#lgFace').textContent='Batal masuk dengan wajah';
+ $('#lgRes').innerHTML='<p class="mute">'+(ready?'Hadapkan wajah ke kamera. Anda akan masuk otomatis saat wajah dikenali.':'Model AI masih dimuat, tunggu sebentar. Anda akan masuk otomatis saat wajah dikenali.')+'</p>';
+ clearTimeout(faceOff.t);faceOff.t=setTimeout(()=>{if(faceLogin)$('#lgRes').innerHTML=res(0,'Wajah belum dikenali. Pastikan cahaya cukup dan hanya satu wajah di kamera, atau masuk dengan NIS/NIP dan PIN.')},20000);
+};
+$('#outBtn').onclick=()=>{ME=null;try{sessionStorage.removeItem('dws-me')}catch(e){}history.replaceState(null,'',location.pathname);setLRole('santri');show('login')};
+function demoRows(){
+ const or=S.santri.filter(x=>x.peran==='santri'||x.peran==='ustadz').slice(0,3).map(x=>`<button type="button" class="b" data-demo="orang:${x.id}">Coba sebagai ${RN[x.peran].toLowerCase()}<span>${esc(x.nama)} · ${esc(x.nis)} · PIN ${esc(x.pin)}</span></button>`);
+ const wl=(S.wali||[]).slice(0,1).map(x=>`<button type="button" class="b" data-demo="wali:${x.id}">Coba sebagai wali<span>${esc(x.nama)}</span></button>`);
+ const st=S.staff.map(x=>`<button type="button" class="b" data-demo="staf:${x.id}">Coba sebagai ${RN[x.peran].toLowerCase()}<span>${esc(x.nama)}</span></button>`);
+ $('#demoBtns').innerHTML=or.concat(wl,st).join('');
+}
+$('#demoBtns').onclick=e=>{const b=e.target.closest('[data-demo]');if(!b)return;const [k,id]=b.dataset.demo.split(':');
+ const o=k==='wali'?S.wali.find(x=>x.id===id):k==='staf'?S.staff.find(x=>x.id===id):S.santri.find(x=>x.id===id);if(o)login(k,o)};
+
+/* ---------- absensi & jadwal ---------- */
+const sesiFor=p=>S.sesi.filter(x=>x.untuk==='semua'||x.untuk===p);
+const openNow=()=>{const t=hm();return S.sesi.filter(x=>x.buka<=t&&t<=x.tutup)};
+const statusOf=(x,jam)=>jam<=x.hadir?'Hadir':'Terlambat';
+function catat(m){
+ const t=hm(),tgl=today(),p=m.s.peran;
+ const cand=openNow().filter(q=>q.untuk==='semua'||q.untuk===p);
+ const x=cand.find(q=>!S.absen.some(a=>a.santriId===m.s.id&&a.sesiId===q.id&&a.tanggal===tgl))||cand[0];
+ if(!x){const nx=sesiFor(p).filter(q=>q.buka>t).sort((a,b)=>a.buka<b.buka?-1:1)[0];
+  $('#absRes').innerHTML=who(m.s,res(0,'Tidak ada sesi absensi '+RN[p].toLowerCase()+' yang sedang dibuka.'+(nx?' Berikutnya: '+esc(nx.nama)+' buka '+nx.buka+'.':'')));return}
+ const ada=S.absen.find(a=>a.santriId===m.s.id&&a.sesiId===x.id&&a.tanggal===tgl);
+ if(ada){$('#absRes').innerHTML=who(m.s,res(ada.status==='Hadir'?1:2,'Sudah tercatat '+ada.status.toLowerCase()+' pukul '+esc(ada.jam)+' · '+esc(x.nama)));return}
+ const status=statusOf(x,t);
+ S.absen.push({id:uid(),santriId:m.s.id,sesiId:x.id,sesi:x.nama,tanggal:tgl,jam:t,status,conf:m.conf,...(m.metode?{metode:m.metode}:{})});save();
+ $('#absRes').innerHTML=who(m.s,res(status==='Hadir'?1:2,status+' · '+esc(x.nama)+' · '+t+(status==='Terlambat'?' (batas hadir '+x.hadir+')':'')+(m.metode?' · '+m.metode:' · kecocokan '+m.conf+'%')));
+ $('#sesi').value=x.id;$('#tgl').value=tgl;render();
+}
+$('#absBtn').onclick=async()=>{if(busy)return;busy=true;try{const m=await identify();if(!m)return;if(m.none){$('#absRes').innerHTML=res(0,'Wajah tidak dikenali. Hubungi pengurus untuk absen manual.');return}catat(m)}finally{busy=false}};
+let streak={id:null,n:0},seen={};
+function onLive(r){
+ const id=r.m&&r.m.s?r.m.s.id:null;streak=id&&id===streak.id?{id,n:streak.n+1}:{id,n:id?1:0};
+ if(tab==='login'&&faceLogin){if(!id||streak.n<2)return;const o=r.m.s;if(o.peran!==lrole){if(Date.now()-(seen[id]||0)>6000){seen[id]=Date.now();$('#lgRes').innerHTML=res(0,'Wajah dikenali sebagai '+esc(o.nama)+' ('+RN[o.peran]+'). Pilih jenis akun yang sesuai.')}return}faceOff();login('orang',o);return}
+ if(!id||streak.n<2||busy||!$('#auto').checked||tab!=='absen')return;
+ if(Date.now()-(seen[id]||0)<6000)return;seen[id]=Date.now();catat(r.m);
+}
+$('#tgl').value=today();
+$('#sesi').onchange=$('#tgl').onchange=$('#fRole').onchange=()=>render();
+setInterval(()=>{if(tab==='absen')renderNow()},30000);
+function renderNow(){
+ const o=openNow(),t=hm();
+ $('#nowSesi').innerHTML=o.length?o.map(x=>`<div class="who" style="display:block;margin-top:8px"><b>${esc(x.nama)}</b> <span class="pill">${x.untuk==='semua'?'Santri & ustadz':RN[x.untuk]}</span><div class="mute">Buka ${x.buka} · hadir sampai ${x.hadir} · terlambat sampai ${x.tutup} · sekarang ${t} → ${t<=x.hadir?'<b>Hadir</b>':'<b>Terlambat</b>'}</div></div>`).join('')
+  :`<p class="mute">Sekarang ${t}. Tidak ada sesi yang sedang dibuka; pemindaian akan ditolak. Atur jam di Jadwal absensi.</p>`;
+}
+function rekap(x,tgl){
+ const ppl=S.santri.filter(s=>x.untuk==='semua'||s.peran===x.untuk);
+ const recs=S.absen.filter(a=>a.sesiId===x.id&&a.tanggal===tgl);
+ return ppl.map(s=>{const a=recs.find(r=>r.santriId===s.id);return{s,a,st:a?a.status:'Belum hadir'}});
+}
+const PC={'Hadir':'H','Terlambat':'T','Belum hadir':'B'};
+function sumBar(rows){
+ const c={'Hadir':0,'Terlambat':0,'Belum hadir':0};rows.forEach(r=>c[r.st]++);const n=rows.length||1;
+ return`<div class="sbar"><i style="width:${c['Hadir']/n*100}%;background:var(--ok)"></i><i style="width:${c['Terlambat']/n*100}%;background:var(--gold)"></i></div><div class="legend"><span style="--c:var(--ok)">Hadir ${c['Hadir']}</span><span style="--c:var(--gold)">Terlambat ${c['Terlambat']}</span><span style="--c:var(--line)">Belum hadir ${c['Belum hadir']}</span></div>`;
+}
+/* jadwal */
+function jRow(x){return`<tr data-id="${esc(x.id)}"><td><input data-k="nama" value="${esc(x.nama)}" aria-label="Nama sesi"></td><td><select data-k="untuk" aria-label="Untuk">${['semua','santri','ustadz'].map(u=>`<option value="${u}"${u===x.untuk?' selected':''}>${u==='semua'?'Semua':RN[u]}</option>`).join('')}</select></td><td><input type="time" data-k="buka" value="${x.buka}" aria-label="Buka"></td><td><input type="time" data-k="hadir" value="${x.hadir}" aria-label="Batas hadir"></td><td><input type="time" data-k="tutup" value="${x.tutup}" aria-label="Tutup"></td><td><button class="b d sm" data-jdel>Hapus</button></td></tr>`}
+function renderJadwal(){$('#jTbl').innerHTML='<thead><tr><th>Sesi</th><th>Untuk</th><th>Buka</th><th>Batas hadir</th><th>Tutup</th><th></th></tr></thead><tbody>'+S.sesi.map(jRow).join('')+'</tbody>';$('#jRes').innerHTML=''}
+$('#jAdd').onclick=()=>{const t=hm();$('#jTbl tbody').insertAdjacentHTML('beforeend',jRow({id:uid(),nama:'Sesi baru',untuk:'santri',buka:t,hadir:t,tutup:t}))};
+$('#jTbl').onclick=e=>{if(e.target.closest('[data-jdel]'))e.target.closest('tr').remove()};
+$('#jSave').onclick=()=>{
+ const rows=$$('#jTbl tbody tr').map(tr=>{const o={id:tr.dataset.id};tr.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());return o});
+ const bad=rows.find(r=>!r.nama||!(r.buka<=r.hadir&&r.hadir<=r.tutup));
+ if(bad){$('#jRes').innerHTML=res(0,'Periksa "'+esc(bad.nama||'tanpa nama')+'": urutan harus Buka ≤ Batas hadir ≤ Tutup.');return}
+ S.sesi=rows;save();render();$('#jRes').innerHTML=res(1,'Jadwal disimpan.');
+};
+
+/* ---------- riwayat per akun ---------- */
+function absHist(s,days=7){
+ const out=[],t=hm(),td=today(),since=(s.dibuat||'').slice(0,10);
+ for(let i=0;i<days;i++){const d=new Date();d.setDate(d.getDate()-i);const tgl=ymd(d);if(tgl<since)break;
+  for(const x of sesiFor(s.peran)){if(tgl===since&&x.tutup<(s.dibuat||'').slice(11))continue;const a=S.absen.find(r=>r.santriId===s.id&&r.sesiId===x.id&&r.tanggal===tgl);
+   if(a)out.push({tgl,x,st:a.status,jam:a.jam});else if(tgl<td||x.tutup<t)out.push({tgl,x,st:'Belum hadir',jam:''})}}
+ return out;
+}
+const DAYS=14;
+const dayList=()=>{const a=[];for(let i=DAYS-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);a.push(ymd(d))}return a};
+const hasDemo=s=>!!(S.demo&&(S.demo.trx.some(t=>t.santriId===s.id)||S.demo.absen.some(a=>a.santriId===s.id)));
+const rpk=n=>n>=1e6?'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt':n>=1e3?'Rp'+Math.round(n/1e3)+' rb':rp(n);
+function analitik(s){
+ const days=dayList(),dm=hasDemo(s),tr=S.trx.filter(t=>t.santriId===s.id).concat((S.demo?.trx||[]).filter(t=>t.santriId===s.id));
+ const sum=(d,j)=>tr.filter(t=>t.jenis===j&&t.waktu.startsWith(d)).reduce((a,t)=>a+t.nominal,0);
+ const spend=days.map(d=>sum(d,'Belanja')),inc=days.map(d=>sum(d,'Top-up')),wd=days.map(d=>tr.filter(t=>t.jenis==='Penarikan'&&t.waktu.startsWith(d)).reduce((a,t)=>a+t.nominal+FEE,0));
+ const mx=Math.max(...spend,1),pk=spend.indexOf(Math.max(...spend)),tot=spend.reduce((a,b)=>a+b,0),avg=tot/DAYS;
+ const bal=new Array(DAYS);let b=s.saldo;for(let i=DAYS-1;i>=0;i--){bal[i]=b;b-=inc[i]-spend[i]-wd[i]}
+ const recs=S.absen.filter(a=>a.santriId===s.id).concat((S.demo?.absen||[]).filter(a=>a.santriId===s.id));
+ const dkeys=new Set((S.demo?.absen||[]).filter(a=>a.santriId===s.id).map(a=>a.sesiId+'|'+a.tanggal));
+ const att=days.map(d=>{const c={H:0,T:0,B:0};recs.filter(a=>a.tanggal===d).forEach(a=>c[PC[a.status]]++);return c});
+ absHist(s,DAYS).forEach(r=>{if(r.st==='Belum hadir'&&!dkeys.has(r.x.id+'|'+r.tgl)&&!recs.some(a=>a.sesiId===r.x.id&&a.tanggal===r.tgl))att[days.indexOf(r.tgl)].B++});
+ const aH=att.reduce((a,c)=>a+c.H,0),aT=att.reduce((a,c)=>a+c.T,0),aB=att.reduce((a,c)=>a+c.B,0),aN=aH+aT+aB;
+ const dd=d=>d.slice(8),lab=days.map((d,i)=>`<span>${dd(d)}</span>`).join('');
+ const hi=Math.min(...bal),ha=Math.max(...bal),rg=(ha-hi)||1;
+ const pts=bal.map((v,i)=>[i/(DAYS-1)*280,86-(v-hi)/rg*78]);
+ const empty=!tot&&!aN&&!inc.some(Boolean);
+ const btn=dm?`<button class="b sm" data-demo="clear:${esc(s.id)}">Hapus data contoh</button>`:`<button class="b sm" data-demo="add:${esc(s.id)}">Isi data contoh 14 hari</button>`;
+ return `<div class="an"><h3>Analitik 14 hari terakhir</h3>`+(dm?'<div class="demo">Grafik memakai <b>data contoh</b> untuk peragaan. Saldo dan riwayat asli tidak berubah.</div>':'')+
+ (empty?'<p class="mute">Belum ada transaksi atau absensi untuk digambarkan.</p>':
+ `<div class="kpi" style="margin-top:10px"><div><span class="mute">Belanja 14 hari</span><b>${rp(tot)}</b><span class="mute">rata-rata ${rp(avg)}/hari</span></div><div><span class="mute">Hari terboros</span><b>${tot?rp(spend[pk]):'-'}</b><span class="mute">${tot?dd(days[pk])+'/'+days[pk].slice(5,7):'belum ada belanja'}</span></div><div><span class="mute">Saldo cukup untuk</span><b>${avg>0?Math.floor(s.saldo/avg)+' hari':'-'}</b><span class="mute">pada laju belanja ini</span></div><div><span class="mute">Hadir tepat waktu</span><b>${aN?Math.round(aH/aN*100)+'%':'-'}</b><span class="mute">${aH} hadir · ${aT} terlambat · ${aB} belum</span></div></div>
+ <h3>Belanja per hari</h3><p class="sub">Batang emas = hari belanja tertinggi${tot?' ('+rpk(spend[pk])+')':''}.</p><div class="hist" role="img" aria-label="Histogram belanja harian">${spend.map((v,i)=>`<div class="c" title="${days[i]}: ${rp(v)}"><div class="bar${i===pk&&v?' hi':''}" data-h="${v/mx*100}"></div></div>`).join('')}</div><div class="hx">${lab}</div>
+ <h3>Kehadiran per hari</h3><p class="sub"><span class="pill H">Hadir</span> <span class="pill T">Terlambat</span> <span class="pill B">Belum hadir</span></p><div class="hist stk" role="img" aria-label="Histogram kehadiran harian">${att.map((c,i)=>{const n=c.H+c.T+c.B;return `<div class="c" title="${days[i]}: ${c.H} hadir, ${c.T} terlambat, ${c.B} belum hadir">${n?`<i style="flex:${c.B};background:color-mix(in srgb,var(--bad) 45%,var(--g2))"></i><i style="flex:${c.T};background:var(--gold)"></i><i style="flex:${c.H};background:var(--ok)"></i>`:''}</div>`}).join('')}</div><div class="hx">${lab}</div>
+ <h3>Saldo harian</h3><p class="sub">Tertinggi ${rpk(ha)} · terendah ${rpk(hi)} · sekarang ${rp(s.saldo)}</p><svg class="line" viewBox="0 0 280 90" preserveAspectRatio="none" role="img" aria-label="Grafik saldo harian"><path d="M${pts.map(q=>q[0]+','+q[1]).join(' L')} L280,90 L0,90Z" fill="var(--g)" opacity=".13"/><path d="M${pts.map(q=>q[0]+','+q[1]).join(' L')}" fill="none" stroke="var(--g)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><div class="hx">${lab}</div>`)+
+ `<div class="row">${btn}</div></div>`;
+}
+function animateBars(root=document){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('.bar[data-h]').forEach(b=>b.style.height=b.dataset.h+'%')))}
+function genDemo(s){
+ const days=dayList();let x=[...s.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)||7;const R=()=>(x=x*16807%2147483647)/2147483647;
+ S.demo=S.demo||{trx:[],absen:[]};S.demo.trx=S.demo.trx.filter(t=>t.santriId!==s.id);S.demo.absen=S.demo.absen.filter(a=>a.santriId!==s.id);
+ days.forEach((d,i)=>{
+  const n=R()<.2?0:1+Math.floor(R()*2);
+  for(let k=0;k<n;k++){const it=[...new Set([0,1].map(()=>Math.floor(R()*PRODUK.length)))];const t=it.reduce((a,j)=>a+PRODUK[j][1],0);S.demo.trx.push({id:uid(),waktu:d+' '+pad(9+k*5)+':'+pad(10+Math.floor(R()*45)),jenis:'Belanja',santriId:s.id,nominal:t,dev:t*SHARE,bank:0,ket:it.map(j=>'1× '+PRODUK[j][0]).join(', ')+' (contoh)',metode:'wajah',oleh:'(contoh)'})}
+  if(i===1||i===8)S.demo.trx.push({id:uid(),waktu:d+' 10:05',jenis:'Top-up',santriId:s.id,nominal:200000,dev:DEV,bank:FEE-DEV,ket:'Kiriman wali (contoh)',metode:'VA wali',oleh:'(contoh)'});
+  sesiFor(s.peran).forEach(q=>{if(d===today()&&q.tutup>hm())return;const r=R(),st=r<.72?'Hadir':r<.88?'Terlambat':'Belum hadir';S.demo.absen.push({id:uid(),santriId:s.id,sesiId:q.id,sesi:q.nama,tanggal:d,jam:st==='Belum hadir'?'':st==='Hadir'?q.buka:q.tutup,status:st,conf:90,metode:'wajah'})});
+ });save();
+}
+function profil(s){
+ const tr=S.trx.filter(t=>t.santriId===s.id).slice().reverse();
+ const ah=absHist(s),c={'Hadir':0,'Terlambat':0,'Belum hadir':0};ah.forEach(r=>c[r.st]++);
+ const masuk=tr.filter(t=>t.jenis==='Top-up').reduce((a,t)=>a+t.nominal,0),keluar=tr.filter(t=>t.jenis!=='Top-up').reduce((a,t)=>a+t.nominal+(t.jenis==='Penarikan'?FEE:0),0);
+ return who(s)+`<div class="kpi" style="margin-top:12px"><div><span class="mute">Saldo</span><b>${rp(s.saldo)}</b></div><div><span class="mute">Uang masuk</span><b>${rp(masuk)}</b><span class="mute">top-up</span></div><div><span class="mute">Uang keluar</span><b>${rp(keluar)}</b><span class="mute">belanja & tarik</span></div><div><span class="mute">Kehadiran 7 hari</span><b>${ah.length?Math.round(c['Hadir']/ah.length*100):0}% tepat waktu</b><span class="mute">${c['Hadir']} hadir · ${c['Terlambat']} terlambat · ${c['Belum hadir']} belum hadir</span></div></div>${analitik(s)}
+ <h3>Histori transaksi keuangan</h3><div class="scroll"><table class="stack"><thead><tr><th>Waktu</th><th>Jenis</th><th>Keterangan</th><th class="n">Nominal</th></tr></thead><tbody>${tr.length?tr.slice(0,50).map(t=>`<tr><td>${esc(t.waktu)}</td><td>${esc(t.jenis)} · ${esc(t.metode)}</td><td>${esc(t.ket)}</td><td class="n">${t.jenis==='Top-up'?'+':'−'}${rp(t.nominal)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Belum ada transaksi.</td></tr>'}</tbody></table></div>
+ <h3>Histori absensi (7 hari terakhir)</h3><div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Sesi</th><th>Status</th><th class="n">Jam</th></tr></thead><tbody>${ah.length?ah.map(r=>`<tr><td>${r.tgl}</td><td>${esc(r.x.nama)}</td><td><span class="pill ${PC[r.st]}">${r.st}</span></td><td class="n">${esc(r.jam)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Belum ada sesi yang lewat sejak akun dibuat.</td></tr>'}</tbody></table></div>`;
+}
+const trxTable=(list,cols)=>`<div class="scroll"><table class="stack"><thead><tr><th>Waktu</th><th>Nama</th><th>Jenis</th><th>Keterangan</th><th class="n">Nominal</th>${cols?'<th class="n">Hak pengembang</th>':''}</tr></thead><tbody>${list.length?list.slice().reverse().slice(0,100).map(t=>`<tr><td>${esc(t.waktu)}</td><td>${esc(nm(t.santriId))}</td><td>${esc(t.jenis)} · ${esc(t.metode)}</td><td>${esc(t.ket)}</td><td class="n">${rp(t.nominal)}</td>${cols?`<td class="n">${rp(t.dev)}</td>`:''}</tr>`).join(''):'<tr><td colspan="6" class="mute">Belum ada transaksi.</td></tr>'}</tbody></table></div>`;
+const kidsOf=o=>(o.anak||[]).map(id=>S.santri.find(s=>s.id===id)).filter(Boolean);
+function waliAkun(o){
+ const kids=kidsOf(o),sent=S.trx.filter(t=>t.waliId===o.id).slice().reverse(),tot=sent.reduce((a,t)=>a+t.nominal,0);
+ return `<h2>Akun wali</h2><p class="mute" style="margin-top:-6px">${esc(o.nama)} · ${kids.length} anak terhubung</p><div class="kpi"><div><span class="mute">Total uang terkirim</span><b>${rp(tot)}</b><span class="mute">${sent.length} kiriman</span></div><div><span class="mute">Saldo anak</span><b>${rp(kids.reduce((a,s)=>a+s.saldo,0))}</b><span class="mute">semua anak</span></div></div>`+
+ (kids.length?kids.map((s,i)=>`<details class="kid"${i===0?' open':''}><summary><b>${esc(s.nama)}</b>&nbsp;· saldo <b>&nbsp;${rp(s.saldo)}</b></summary>${profil(s)}<div class="row"><button class="b gold" data-kirim="${esc(s.id)}">Kirim uang ke ${esc(s.nama.split(' ')[0])}</button></div></details>`).join(''):'<p class="mute">Belum ada anak terhubung. Tekan Hubungkan anak.</p>')+
+ `<div class="row"><button class="b" id="addKid">Hubungkan anak</button></div><h3>Riwayat kiriman saya</h3><div class="scroll"><table class="stack"><thead><tr><th>Waktu</th><th>Untuk</th><th>Keterangan</th><th class="n">Nominal</th></tr></thead><tbody>${sent.length?sent.slice(0,50).map(t=>`<tr><td>${esc(t.waktu)}</td><td>${esc(nm(t.santriId))}</td><td>${esc(t.ket)}</td><td class="n">${rp(t.nominal)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Belum ada kiriman.</td></tr>'}</tbody></table></div>`;
+}
+$('#akunBox').onclick=e=>{
+ const k=e.target.closest('[data-kirim]');if(k){kSelId=k.dataset.kirim;return show('kirim')}
+ if(e.target.closest('#addKid'))dialog(`<h2>Hubungkan anak</h2><form><label for="akS">NIS anak</label><input id="akS" required><label for="akK">PIN anak (untuk verifikasi)</label><input id="akK" type="password" inputmode="numeric" maxlength="4" required><p class="mute" id="akE"></p><div class="row"><button class="b p">Hubungkan</button><button type="button" class="b" data-x>Batal</button></div></form>`,f=>{
+  const w=meObj(),k=S.santri.find(x=>x.peran==='santri'&&x.nis===f.akS.value.trim());
+  if(!k||k.pin!==f.akK.value){f.querySelector('#akE').textContent='NIS atau PIN anak tidak cocok.';return false}
+  if(!w.anak.includes(k.id))w.anak.push(k.id);save();render()})};
+let kSelId='';
+function renderAkunDummy(){}
+function renderAkun(){
+ const o=meObj();if(!o)return;let h;
+ if(ME.kind==='wali')h=waliAkun(o);else if(ME.kind==='orang')h='<h2>Akun saya</h2>'+profil(o);
+ else if(o.peran==='koperasi'){const jual=S.trx.filter(t=>t.jenis==='Belanja'),tot=jual.reduce((a,t)=>a+t.nominal,0),bh=tot*SHARE,hari=jual.filter(t=>t.waktu.startsWith(today()));
+  h=`<h2>Akun koperasi</h2><div class="kpi"><div><span class="mute">Saldo koperasi</span><b>${rp(tot-bh)}</b><span class="mute">penjualan − bagi hasil 1,5%</span></div><div><span class="mute">Penjualan hari ini</span><b>${rp(hari.reduce((a,t)=>a+t.nominal,0))}</b><span class="mute">${hari.length} transaksi</span></div><div><span class="mute">Total penjualan</span><b>${rp(tot)}</b><span class="mute">${jual.length} transaksi</span></div></div><h3>Histori penjualan</h3>${trxTable(jual)}`}
+ else if(o.peran==='absensi'){const td=today();
+  h=`<h2>Ringkasan absensi hari ini</h2>`+S.sesi.map(x=>`<h3>${esc(x.nama)} <span class="mute">${x.buka}–${x.tutup}</span></h3>`+sumBar(rekap(x,td))).join('')}
+ else{const vt=S.trx.filter(t=>t.jenis!=='Belanja');
+  h=`<h2>Akun ${RN[o.peran].toLowerCase()}</h2><div class="kpi"><div><span class="mute">Dana titipan</span><b>${rp(S.santri.reduce((a,s)=>a+s.saldo,0))}</b><span class="mute">saldo seluruh santri & ustadz</span></div><div><span class="mute">Top-up masuk</span><b>${rp(vt.filter(t=>t.jenis==='Top-up').reduce((a,t)=>a+t.nominal,0))}</b></div><div><span class="mute">Penarikan</span><b>${rp(vt.filter(t=>t.jenis==='Penarikan').reduce((a,t)=>a+t.nominal,0))}</b></div></div><h3>Histori top-up & penarikan</h3>${trxTable(vt)}`}
+ $('#akunBox').innerHTML=h;animateBars($('#akunBox'));
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(!b)return;const [a,id]=b.dataset.demo.split(':'),s=S.santri.find(x=>x.id===id);if(!s)return;
+ if(a==='add')genDemo(s);else{S.demo.trx=S.demo.trx.filter(t=>t.santriId!==id);S.demo.absen=S.demo.absen.filter(t=>t.santriId!==id);save()}
+ if(!$('#dlg').hidden)showProfil(s);render()});
+/* ---------- kasir ---------- */
+let cart={};
+$('#prod').innerHTML=PRODUK.map(([n,h],i)=>`<button class="b" data-i="${i}"><b>${n}</b><span>${rp(h)}</span></button>`).join('');
+$('#prod').onclick=e=>{const b=e.target.closest('button');if(!b)return;cart[b.dataset.i]=(cart[b.dataset.i]||0)+1;$('#payRes').innerHTML='';render()};
+$('#cart').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;cart[i]+=+b.dataset.d;if(cart[i]<=0)delete cart[i];render()};
+const total=()=>Object.entries(cart).reduce((t,[i,q])=>t+PRODUK[i][1]*q,0);
+$('#clrBtn').onclick=()=>{cart={};$('#payRes').innerHTML='';render()};
+function bayar(s,metode,conf){
+ const t=total();
+ if(s.saldo<t){$('#payRes').innerHTML=who(s,res(0,'Saldo tidak cukup. Saldo '+rp(s.saldo)+', kurang '+rp(t-s.saldo)+'. Silakan top-up'+(s.peran==='ustadz'?'.':' melalui wali.')));return}
+ s.saldo-=t;
+ const items=Object.entries(cart).map(([i,q])=>q+'× '+PRODUK[i][0]).join(', ');
+ S.trx.push({id:uid(),waktu:now(),jenis:'Belanja',santriId:s.id,nominal:t,dev:t*SHARE,bank:0,ket:items,metode,oleh:meObj()?.nama||''});save();
+ cart={};$('#payRes').innerHTML=who(s,res(1,'Pembayaran '+rp(t)+' berhasil ('+metode+(conf?' · '+conf+'%':'')+'). Sisa saldo '+rp(s.saldo)));render();
+}
+$('#payBtn').onclick=async()=>{
+ if(!total()){$('#payRes').innerHTML=res(0,'Keranjang masih kosong.');return}
+ if(busy)return;busy=true;
+ try{const m=await identify();if(!m)return;if(m.none){$('#payRes').innerHTML=res(0,'Wajah tidak dikenali. Gunakan Bayar dengan PIN.');return}bayar(m.s,'wajah',m.conf)}finally{busy=false}
+};
+const opts=sel=>S.santri.map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${esc(s.nama)} · ${RN[s.peran]} · ${esc(s.nis)}</option>`).join('');
+$('#pinBtn').onclick=()=>{
+ if(!total()){$('#payRes').innerHTML=res(0,'Keranjang masih kosong.');return}
+ dialog(`<h2>Autentikasi alternatif</h2><form><label for="pS">Santri / ustadz</label><select id="pS">${opts()}</select><label for="pP">PIN</label><input id="pP" type="password" inputmode="numeric" maxlength="4" required><p class="mute" id="pE"></p><div class="row"><button class="b p">Bayar ${rp(total())}</button><button type="button" class="b" data-x>Batal</button></div></form>`,f=>{
+  const s=S.santri.find(x=>x.id===f.pS.value);if(!s||s.pin!==f.pP.value){f.querySelector('#pE').textContent='PIN salah.';return false}bayar(s,'PIN');
+ });
+};
+
+/* ---------- absen mandiri ---------- */
+function absenSaya(s,metode,conf){
+ const t=hm(),tgl=today(),cand=openNow().filter(q=>q.untuk==='semua'||q.untuk===s.peran);
+ const x=cand.find(q=>!S.absen.some(a=>a.santriId===s.id&&a.sesiId===q.id&&a.tanggal===tgl))||cand[0];
+ if(!x){const nx=sesiFor(s.peran).filter(q=>q.buka>t).sort((a,b)=>a.buka<b.buka?-1:1)[0];$('#meRes').innerHTML=res(0,'Tidak ada sesi absensi yang sedang dibuka.'+(nx?' Berikutnya: '+esc(nx.nama)+' buka '+nx.buka+'.':''));return}
+ const ada=S.absen.find(a=>a.santriId===s.id&&a.sesiId===x.id&&a.tanggal===tgl);
+ if(ada){$('#meRes').innerHTML=res(ada.status==='Hadir'?1:2,'Sudah tercatat '+ada.status.toLowerCase()+' pukul '+esc(ada.jam)+' · '+esc(x.nama));return}
+ const status=statusOf(x,t);S.absen.push({id:uid(),santriId:s.id,sesiId:x.id,sesi:x.nama,tanggal:tgl,jam:t,status,conf:conf||0,metode});save();
+ $('#meRes').innerHTML=res(status==='Hadir'?1:2,status+' · '+esc(x.nama)+' · '+t+(status==='Terlambat'?' (batas hadir '+x.hadir+')':'')+' · '+metode);render();
+}
+$('#meFace').onclick=async()=>{if(busy)return;const o=meObj();if(!o)return;if(!o.desc){$('#meRes').innerHTML=res(0,'Wajah Anda belum terdaftar. Gunakan Absen dengan PIN atau minta pengurus mendaftarkan wajah.');return}
+ busy=true;try{const m=await identify();if(!m)return;if(m.none){$('#meRes').innerHTML=res(0,'Wajah tidak dikenali. Coba lagi atau gunakan PIN.');return}
+  if(m.s.id!==o.id){$('#meRes').innerHTML=res(0,'Wajah dikenali sebagai '+esc(m.s.nama)+', bukan akun yang sedang masuk. Absen hanya untuk akun sendiri.');return}absenSaya(o,'wajah',m.conf)}finally{busy=false}};
+$('#mePin').onclick=()=>dialog(`<h2>Absen dengan PIN</h2><form><label for="mpP">PIN Anda</label><input id="mpP" type="password" inputmode="numeric" maxlength="4" required><p class="mute" id="mpE"></p><div class="row"><button class="b p">Absen</button><button type="button" class="b" data-x>Batal</button></div></form>`,f=>{const o=meObj();if(f.mpP.value!==o.pin){f.querySelector('#mpE').textContent='PIN salah.';return false}absenSaya(o,'PIN',0)});
+function renderMe(){
+ const o=meObj();if(!o)return;const ss=openNow().filter(q=>q.untuk==='semua'||q.untuk===o.peran),t=hm();
+ $('#meSesi').innerHTML=ss.length?ss.map(x=>`<div class="who" style="display:block;margin-top:8px"><b>${esc(x.nama)}</b><div class="mute">Buka ${x.buka} · hadir sampai ${x.hadir} · terlambat sampai ${x.tutup} · sekarang ${t} → ${t<=x.hadir?'<b>Hadir</b>':'<b>Terlambat</b>'}</div></div>`).join(''):`<p class="mute">Sekarang ${t}. Tidak ada sesi absensi yang sedang dibuka untuk ${RN[o.peran].toLowerCase()}.</p>`;
+ const ah=absHist(o,7);
+ $('#meTbl').innerHTML='<thead><tr><th>Tanggal</th><th>Sesi</th><th>Status</th><th class="n">Jam</th></tr></thead><tbody>'+(ah.length?ah.map(r=>`<tr><td>${r.tgl}</td><td>${esc(r.x.nama)}</td><td><span class="pill ${PC[r.st]}">${r.st}</span></td><td class="n">${esc(r.jam)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Belum ada sesi yang lewat sejak akun dibuat.</td></tr>')+'</tbody>';
+}
+/* ---------- kirim uang (wali) ---------- */
+const KPRE=[50000,100000,200000,500000];
+$('#kPre').innerHTML=KPRE.map(n=>`<button type="button" class="b sm" data-n="${n}">${rp(n)}</button>`).join('');
+$('#kPre').onclick=e=>{const b=e.target.closest('button');if(b){$('#kNom').value=b.dataset.n;$('#kBox').innerHTML='';renderKirim()}};
+$('#kSel').onchange=()=>{kSelId=$('#kSel').value;$('#kBox').innerHTML='';renderKirim()};
+$('#kNom').oninput=()=>{$('#kBox').innerHTML='';renderKirim()};
+function renderKirim(){
+ const w=meObj();if(!w||ME.kind!=='wali')return;const kids=kidsOf(w);
+ $('#kSel').innerHTML=kids.map(s=>`<option value="${esc(s.id)}"${s.id===kSelId?' selected':''}>${esc(s.nama)} · NIS ${esc(s.nis)}</option>`).join('');
+ const s=kids.find(x=>x.id===$('#kSel').value);if(s)kSelId=s.id;
+ $('#kInfo').innerHTML=s?who(s,`<div class="big" style="font-size:26px;margin-top:4px">${rp(s.saldo)}</div>`):'<p class="mute">Belum ada anak terhubung. Hubungkan anak di Akun saya.</p>';
+ const n=Math.round(+$('#kNom').value)||0;
+ $('#kSum').innerHTML=`<table style="margin-top:10px"><tr><td>Diterima anak</td><td class="n">${rp(n)}</td></tr><tr><td>Biaya admin (ditanggung wali)</td><td class="n">${rp(FEE)}</td></tr><tr><th>Total dibayar wali</th><th class="n">${rp(n+FEE)}</th></tr></table>`;
+ $('#kVa').disabled=!s;
+}
+$('#kVa').onclick=()=>{
+ const w=meObj(),s=S.santri.find(x=>x.id===$('#kSel').value),n=Math.round(+$('#kNom').value);if(!s)return;
+ if(!(n>=10000)){$('#kBox').innerHTML=res(0,'Nominal minimal Rp10.000.');return}
+ const va='8808'+String(s.nis).replace(/\D/g,'').padStart(8,'0').slice(-8)+'02',msg=$('#kMsg').value.trim();
+ $('#kBox').innerHTML=`<div class="who" style="display:block"><div class="mute">Transfer ke Virtual Account (simulasi)</div><div class="big" style="letter-spacing:.04em;font-size:26px;margin:6px 0">${va}</div><div class="mute">Total ${rp(n+FEE)} untuk ${esc(s.nama)}</div><div class="row"><button class="b p" id="kOk">Simulasikan pembayaran diterima</button></div></div>`;
+ $('#kOk').onclick=()=>{s.saldo+=n;S.trx.push({id:uid(),waktu:now(),jenis:'Top-up',santriId:s.id,nominal:n,dev:DEV,bank:FEE-DEV,ket:'Kiriman wali '+w.nama+(msg?': '+msg:''),metode:'VA wali',oleh:w.nama,waliId:w.id});save();
+  $('#kBox').innerHTML=res(1,'Kiriman '+rp(n)+' diterima. Saldo '+esc(s.nama)+' sekarang '+rp(s.saldo)+'.'+(msg?' Pesan: “'+esc(msg)+'”':''));$('#kMsg').value='';renderKirim()};
+};
+
+/* ---------- saldo ---------- */
+$('#sSel').onchange=()=>{$('#vaBox').innerHTML='';render()};
+$('#idBtn').onclick=async()=>{if(busy)return;busy=true;try{const m=await identify();if(m&&m.s){$('#sSel').value=m.s.id;$('#vaBox').innerHTML='';render()}}finally{busy=false}};
+const cur=()=>S.santri.find(s=>s.id===$('#sSel').value);
+const showProfil=s=>{if(!s)return;dialog(profil(s)+'<div class="row"><button class="b p" data-x>Tutup</button></div>');animateBars($('#dlgC'))};
+$('#detBtn').onclick=()=>showProfil(cur());
+$('#vaBtn').onclick=()=>{
+ const s=cur(),n=Math.round(+$('#nom').value);if(!s)return;
+ if(!(n>=10000)){$('#vaBox').innerHTML=res(0,'Nominal minimal Rp10.000.');return}
+ const va='8808'+String(s.nis).replace(/\D/g,'').padStart(8,'0').slice(-8)+'01';
+ $('#vaBox').innerHTML=`<div class="who" style="display:block"><div class="mute">Transfer ke Virtual Account (simulasi)</div><div class="big" style="letter-spacing:.04em;font-size:26px;margin:6px 0">${va}</div><table><tr><td>Top-up saldo</td><td class="n">${rp(n)}</td></tr><tr><td>Biaya admin</td><td class="n">${rp(FEE)}</td></tr><tr><th>Total dibayar</th><th class="n">${rp(n+FEE)}</th></tr></table><div class="row"><button class="b p" id="vaOk">Simulasikan pembayaran diterima</button></div></div>`;
+ $('#vaOk').onclick=()=>{s.saldo+=n;S.trx.push({id:uid(),waktu:now(),jenis:'Top-up',santriId:s.id,nominal:n,dev:DEV,bank:FEE-DEV,ket:'VA '+va,metode:'VA',oleh:meObj()?.nama||''});save();$('#vaBox').innerHTML=res(1,'Pembayaran VA terkonfirmasi. Saldo '+esc(s.nama)+' sekarang '+rp(s.saldo)+'.');render()};
+};
+$('#wdBtn').onclick=()=>{
+ const s=cur(),n=Math.round(+$('#nom').value);if(!s)return;
+ if(!(n>0)||s.saldo<n+FEE){$('#vaBox').innerHTML=res(0,'Saldo tidak cukup untuk menarik '+rp(n)+' + biaya '+rp(FEE)+'.');return}
+ dialog(`<h2>Penarikan saldo</h2><form><p>${esc(s.nama)} menarik ${rp(n)} ke rekening ${s.peran==='ustadz'?'pribadi':'wali'}. Saldo dipotong ${rp(n+FEE)} termasuk biaya admin.</p><label for="wP">PIN pemilik saldo</label><input id="wP" type="password" inputmode="numeric" maxlength="4" required><p class="mute" id="wE"></p><div class="row"><button class="b p">Otorisasi</button><button type="button" class="b" data-x>Batal</button></div></form>`,f=>{
+  if(f.wP.value!==s.pin){f.querySelector('#wE').textContent='PIN salah.';return false}
+  s.saldo-=n+FEE;S.trx.push({id:uid(),waktu:now(),jenis:'Penarikan',santriId:s.id,nominal:n,dev:DEV,bank:FEE-DEV,ket:'Disbursement ke rekening '+(s.peran==='ustadz'?'pribadi':'wali'),metode:'PIN',oleh:meObj()?.nama||''});save();
+  $('#vaBox').innerHTML=res(1,'Penarikan '+rp(n)+' diteruskan ke layanan disbursement. Sisa saldo '+rp(s.saldo)+'.');render();
+ });
+};
+
+/* ---------- registrasi ---------- */
+let samp=[],sampFoto='',peran='santri';
+function setRole(r){peran=r;const L=ROLE[r];$$('[data-role]').forEach(b=>{const on=b.dataset.role===r;b.classList.toggle('p',on);b.setAttribute('aria-pressed',on)});
+ $('#lNis').textContent=L.nis;$('#lKls').textContent=L.kls;$('#lAsr').textContent=L.asr;$('#rKls').placeholder=L.ph1;$('#rAsr').placeholder=L.ph2;$('#lWali').textContent=L.wali;$('#saveBtn').textContent='Simpan '+RN[r].toLowerCase()}
+$$('[data-role]').forEach(b=>b.onclick=()=>setRole(b.dataset.role));
+const prompts=['Tatap lurus ke kamera','Tengok sedikit ke kiri','Tengok sedikit ke kanan'];
+async function ambilSampel(){
+ const r=await capture();if(!r)return false;
+ if(samp.length&&dist(r.desc,samp[0])>.6){$('#regRes').innerHTML=res(0,'Sampel ini tampak orang berbeda dari sampel pertama. Ulangi rekam.');samp=[];sampFoto='';return false}
+ const m=match(r.desc);if(m.s){$('#regRes').innerHTML=res(0,'Wajah ini sudah terdaftar sebagai '+esc(m.s.nama)+' ('+RN[m.s.peran]+').');samp=[];sampFoto='';return false}
+ samp.push(r.desc);if(!sampFoto)sampFoto=r.foto;return true;
+}
+$('#sampBtn').onclick=async()=>{
+ if(busy)return;busy=true;samp=[];sampFoto='';$('#regRes').innerHTML='';
+ try{
+  while(samp.length<3){
+   if(camOn){say(prompts[samp.length]+'…',1);await sleep(samp.length?900:400)}
+   if(!await ambilSampel())break;
+   $('#rSamp').textContent='Sampel wajah: '+samp.length+' / 3';
+   if(!camOn&&samp.length<3){say('Sampel '+samp.length+' tersimpan. Tekan Rekam lagi untuk sampel berikutnya.');break}
+  }
+  if(samp.length>=3)say('Tiga sampel wajah terekam. Lengkapi data lalu simpan.');
+ }finally{busy=false;$('#rSamp').textContent='Sampel wajah: '+samp.length+' / 3';$('#saveBtn').disabled=samp.length<3}
+};
+$('#regF').onsubmit=e=>{
+ e.preventDefault();
+ if(!/^\d{4}$/.test($('#rPin').value)){$('#regRes').innerHTML=res(0,'PIN harus 4 angka.');return}
+ if(S.santri.some(s=>s.nis===$('#rNis').value.trim())){$('#regRes').innerHTML=res(0,ROLE[peran].nis+' sudah dipakai.');return}
+ const desc=Array.from({length:128},(_,i)=>samp.reduce((t,d)=>t+d[i],0)/samp.length);
+ const s={id:uid(),peran,nama:$('#rNama').value.trim(),nis:$('#rNis').value.trim(),kelas:$('#rKls').value.trim()||'-',asrama:$('#rAsr').value.trim()||'-',pin:$('#rPin').value,saldo:Math.max(0,+$('#rSaldo').value||0),desc,foto:sampFoto,wali:true,dibuat:now()};
+ S.santri.push(s);save();e.target.reset();$('#rSaldo').value=0;setRole(peran);samp=[];sampFoto='';$('#rSamp').textContent='Sampel wajah: 0 / 3';$('#saveBtn').disabled=true;
+ $('#regRes').innerHTML=who(s,res(1,'Terdaftar. Akun bisa masuk dengan '+ROLE[s.peran].nis+' + PIN atau wajah.'));render();
+};
+$('#sTbl').onclick=e=>{
+ const d=e.target.closest('button[data-det]');if(d)return showProfil(S.santri.find(x=>x.id===d.dataset.det));
+ const b=e.target.closest('button[data-del]');if(!b)return;const s=S.santri.find(x=>x.id===b.dataset.del);
+ dialog(`<h2>Hapus akun?</h2><form><p>${esc(s.nama)} beserta templat wajahnya akan dihapus. Riwayat transaksi tetap disimpan.</p><div class="row"><button class="b p">Hapus</button><button type="button" class="b" data-x>Batal</button></div></form>`,()=>{S.santri=S.santri.filter(x=>x!==s);save();render()})};
+
+/* ---------- akun pengelola ---------- */
+$('#stPeran').innerHTML=['keuangan','koperasi','absensi','admin'].map(p=>`<option value="${p}">${RN[p]}</option>`).join('');
+$('#stF').onsubmit=e=>{e.preventDefault();const u=$('#stUser').value.trim();
+ if(S.staff.some(s=>s.user===u)){$('#stRes').innerHTML=res(0,'Nama pengguna sudah dipakai.');return}
+ S.staff.push({id:uid(),nama:$('#stNama').value.trim(),user:u,pass:$('#stPass').value,peran:$('#stPeran').value});save();e.target.reset();$('#stRes').innerHTML=res(1,'Akun ditambahkan.');render()};
+$('#stTbl').onclick=e=>{const w=e.target.closest('[data-wdel]');if(w){S.wali=S.wali.filter(x=>x.id!==w.dataset.wdel);save();render();return}const b=e.target.closest('[data-sdel]');if(!b)return;const s=S.staff.find(x=>x.id===b.dataset.sdel);
+ if(s.id===ME.id){$('#stRes').innerHTML=res(0,'Tidak bisa menghapus akun yang sedang dipakai.');return}
+ if(s.peran==='admin'&&S.staff.filter(x=>x.peran==='admin').length<2){$('#stRes').innerHTML=res(0,'Harus ada minimal satu administrator.');return}
+ S.staff=S.staff.filter(x=>x!==s);save();render()};
+
+/* ---------- laporan & cadangan ---------- */
+$('#cpBtn').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));say('Data disalin.')}catch(e){$('#bk').value=JSON.stringify(S);say('Salin teks di kotak secara manual.')}};
+$('#rsBtn').onclick=()=>{try{const d=JSON.parse($('#bk').value);if(!d.santri)throw 0;S=d;migrate();save();render();$('#bk').value='';dialog('<h2>Data dipulihkan</h2><div class="row"><button class="b p" data-x>Tutup</button></div>')}catch(e){dialog('<h2>Format cadangan tidak valid</h2><div class="row"><button class="b p" data-x>Tutup</button></div>')}};
+$('#rstBtn').onclick=()=>dialog(`<h2>Hapus semua data?</h2><form><p>Semua akun, absensi, jadwal, dan transaksi di browser ini akan dihapus dan diganti data contoh.</p><div class="row"><button class="b p">Hapus</button><button type="button" class="b" data-x>Batal</button></div></form>`,()=>{S=seed();migrate();save();$('#outBtn').click()});
+const nm=id=>S.santri.find(s=>s.id===id)?.nama||'(dihapus)';
+
+function render(){
+ if(tab==='login'){demoRows();return}
+ if(tab==='akun')renderAkun();
+ if(tab==='absenku')renderMe();
+ if(tab==='kirim')renderKirim();
+ if(tab==='absen'){
+  renderNow();const sv=$('#sesi').value;$('#sesi').innerHTML=S.sesi.map(x=>`<option value="${esc(x.id)}"${x.id===sv?' selected':''}>${esc(x.nama)} (${x.buka}–${x.tutup})</option>`).join('');
+  if(!$('#sesi').value&&S.sesi[0])$('#sesi').value=(openNow()[0]||S.sesi[0]).id;
+  const x=S.sesi.find(q=>q.id===$('#sesi').value);if(!x){$('#absSum').innerHTML='';$('#absTbl').innerHTML='';return}
+  const rows=rekap(x,$('#tgl').value).sort((a,b)=>(a.a?a.a.jam:'99')<(b.a?b.a.jam:'99')?-1:1);
+  $('#absSum').innerHTML=sumBar(rows)+`<p class="mute">Hadir sampai ${x.hadir}, terlambat sampai ${x.tutup}.</p>`;
+  $('#absTbl').innerHTML='<thead><tr><th>Nama</th><th>Peran</th><th>Status</th><th class="n">Jam</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r.s.nama)}</td><td>${RN[r.s.peran]}</td><td><span class="pill ${PC[r.st]}">${r.st}</span>${r.s.desc?'':' <span class="mute">belum rekam wajah</span>'}${r.a&&r.a.metode==='PIN'?' <span class="mute">via PIN</span>':''}</td><td class="n">${r.a?esc(r.a.jam):''}</td></tr>`).join('')+'</tbody>';
+ }
+ if(tab==='jadwal')renderJadwal();
+ if(tab==='kasir'){
+  const ent=Object.entries(cart);
+  $('#cart').innerHTML=ent.length?'<tbody>'+ent.map(([i,q])=>`<tr><td>${PRODUK[i][0]}</td><td class="n"><button class="b sm" data-i="${i}" data-d="-1" aria-label="Kurangi">−</button> ${q} <button class="b sm" data-i="${i}" data-d="1" aria-label="Tambah">+</button></td><td class="n">${rp(PRODUK[i][1]*q)}</td></tr>`).join('')+'</tbody>':'<tr><td class="mute">Pilih barang di atas untuk mulai transaksi.</td></tr>';
+  $('#tot').textContent=rp(total());
+ }
+ if(tab==='saldo'){
+  const sel=$('#sSel').value;$('#sSel').innerHTML=opts(sel);const s=cur();
+  if(s){const tr=S.trx.filter(t=>t.santriId===s.id).slice(-5).reverse();$('#sInfo').innerHTML=who(s,`<div class="big" style="font-size:28px;margin-top:4px">${rp(s.saldo)}</div>`)+(tr.length?'<table style="margin-top:8px"><tbody>'+tr.map(t=>`<tr><td>${esc(t.waktu)}</td><td>${esc(t.jenis)}</td><td class="n">${t.jenis==='Top-up'?'+':'−'}${rp(t.nominal)}</td></tr>`).join('')+'</tbody></table>':'')}else $('#sInfo').innerHTML='<p class="mute">Belum ada akun.</p>';
+ }
+ if(tab==='santri'){
+  const fr=$('#fRole').value;
+  $('#sTbl').innerHTML='<thead><tr><th>Nama</th><th>Keterangan</th><th>Wajah</th><th class="n">Saldo</th><th></th></tr></thead><tbody>'+S.santri.filter(s=>!fr||s.peran===fr).map(s=>`<tr><td><b>${esc(s.nama)}</b> <span class="pill">${RN[s.peran]}</span><div class="mute">${ROLE[s.peran].nis} ${esc(s.nis)}</div></td><td>${esc(s.kelas)} · ${esc(s.asrama)}</td><td>${s.desc?'<span class="pill H">Terdaftar</span>':'<span class="mute">Belum</span>'}</td><td class="n">${rp(s.saldo)}</td><td class="n"><button class="b sm" data-det="${esc(s.id)}">Histori</button> <button class="b d sm" data-del="${esc(s.id)}">Hapus</button></td></tr>`).join('')+'</tbody>';
+ }
+ if(tab==='staf')$('#stTbl').innerHTML='<thead><tr><th>Nama</th><th>Peran</th><th>Nama pengguna</th><th></th></tr></thead><tbody>'+S.staff.map(s=>`<tr><td>${esc(s.nama)}</td><td>${RN[s.peran]}</td><td>${esc(s.user)}</td><td class="n"><button class="b d sm" data-sdel="${esc(s.id)}">Hapus</button></td></tr>`).join('')+S.wali.map(s=>`<tr><td>${esc(s.nama)}</td><td>${RN.wali}</td><td>${esc(s.user)}</td><td class="n"><button class="b d sm" data-wdel="${esc(s.id)}">Hapus</button></td></tr>`).join('')+'</tbody>';
+ if(tab==='lapor'){
+  const sum=(j,k)=>S.trx.filter(t=>!j||t.jenis===j).reduce((a,t)=>a+t[k],0),cnt=j=>S.trx.filter(t=>t.jenis===j).length;
+  const wajah=S.santri.filter(s=>s.desc).length,beli=sum('Belanja','nominal'),bh=sum('Belanja','dev');
+  const devTot=wajah*SUB+bh+(cnt('Top-up')+cnt('Penarikan'))*DEV;
+  const k=[['Total saldo pengguna',rp(S.santri.reduce((a,s)=>a+s.saldo,0)),'dana titipan santri & ustadz'],['Penjualan koperasi',rp(beli),cnt('Belanja')+' transaksi'],['Langganan wajah',rp(wajah*SUB),wajah+' wajah × Rp3.000/bln'],['Bagi hasil 1,5%',rp(bh),'dari penjualan koperasi'],['Biaya top-up & tarik',rp((cnt('Top-up')+cnt('Penarikan'))*DEV),cnt('Top-up')+' top-up, '+cnt('Penarikan')+' tarik × Rp1.500'],['Pendapatan pengembang',rp(devTot),'bulan berjalan, simulasi']];
+  $('#kpi').innerHTML=k.map(([a,b,c])=>`<div><span class="mute">${a}</span><b>${b}</b><span class="mute">${c}</span></div>`).join('');
+  $('#tTbl').outerHTML='<div id="tTbl">'+trxTable(S.trx,1)+'</div>';
+ }
+}
+setRole('santri');setLRole('santri');
+
+/* ---------- mode absen mandiri (halaman khusus absen.html) ---------- */
+function kioskOn(){
+ const a=S.staff.find(x=>x.peran==='absensi')||S.staff.find(x=>x.peran==='admin');
+ if(a){ME={kind:'staf',id:a.id};MENU[a.peran]=['absen'];TABN.absen='Absen mandiri'}
+ document.title='Absen Mandiri · SIIMA';
+ $('h1').firstChild.textContent='Absen Mandiri';
+ $('#meName').style.display='none';$('#nav').hidden=true;$('#outBtn').style.display='';$('#outBtn').hidden=false;$('#outBtn').textContent='Kembali ke login';$('#outBtn').onclick=()=>location.replace(location.pathname);
+ const sec=$('#t-absen');sec.querySelector('h2').textContent='Absen mandiri';
+ const h=sec.querySelector('h3');let n=h;const rm=[];while(n){rm.push(n);n=n.nextElementSibling}rm.forEach(e=>e.hidden=true);
+ $('#absBtn').textContent='Pindai wajah & absen';
+ sec.insertAdjacentHTML('beforeend',`<h3>Autentikasi alternatif</h3><p class="mute">Kamera bermasalah? Absen dengan NIS/NIP dan PIN (ditandai "via PIN" di rekap pengurus).</p><form id="kPinF" class="f2"><div><label for="kNis">NIS / NIP</label><input id="kNis" required autocomplete="off"></div><div><label for="kPn">PIN</label><input id="kPn" type="password" inputmode="numeric" maxlength="4" required></div><div class="row"><button class="b">Absen dengan PIN</button></div></form>`);
+ $('#kPinF').onsubmit=e=>{e.preventDefault();const o=S.santri.find(x=>x.nis===$('#kNis').value.trim());
+  if(!o||o.pin!==$('#kPn').value.trim()){$('#absRes').innerHTML=res(0,'NIS atau PIN salah.');return}
+  catat({s:o,conf:0,metode:'via PIN'});$('#kPn').value=''};
+ }
+$('#kioskBtn').onclick=()=>{kioskOn();show('absen')};
+if(/[?&]absen=1/.test(location.search)||location.hash==='#absen-mandiri'){kioskOn()}
+show(meObj()?location.hash.slice(1)||'akun':'login');
+}
+
+/* ===== bahasa & mode (disinkronkan dari situs SIIMA) ===== */
+(function(){
+const DICT=[["Biaya admin Rp2.500 ditanggung wali, di luar nominal yang diterima anak (Rp1.500 pengembang, Rp1.000 bank mitra). Virtual Account di sini simulasi; produksi memakai penyedia jasa pembayaran berizin BI.", "The Rp2,500 admin fee is paid by the parent, on top of the amount the child receives (Rp1,500 developer, Rp1,000 partner bank). The Virtual Account here is a simulation; production uses a payment provider licensed by Bank Indonesia.", "رسوم الإدارة 2,500 روبية على ولي الأمر فوق المبلغ الذي يستلمه الابن (1,500 للمطوّر و1,000 للبنك الشريك). الحساب الافتراضي هنا محاكاة، والتشغيل الفعلي يستخدم مزوّد دفع مرخّصًا من بنك إندونيسيا."], ["Biaya admin Rp2.500 per top-up/penarikan: Rp1.500 untuk pengembang, Rp1.000 untuk bank mitra. Virtual Account di sini hanya simulasi; produksi memakai penyedia jasa pembayaran berizin BI.", "Admin fee Rp2,500 per top-up/withdrawal: Rp1,500 to the developer, Rp1,000 to the partner bank. The Virtual Account here is only a simulation; production uses a payment provider licensed by Bank Indonesia.", "رسوم الإدارة 2,500 روبية لكل شحن/سحب: 1,500 للمطوّر و1,000 للبنك الشريك. الحساب الافتراضي هنا محاكاة فقط، والتشغيل الفعلي يستخدم مزوّد دفع مرخّصًا من بنك إندونيسيا."], ["Angka pengembang mengikuti artikel: langganan Rp3.000/wajah/bulan, bagi hasil 1,5% transaksi koperasi, Rp1.500 per top-up dan per penarikan. Proyeksi lengkap ada di ", "Developer figures follow the article: subscription Rp3,000/face/month, 1.5% revenue share on cooperative transactions, Rp1,500 per top-up and per withdrawal. The full projection is in ", "أرقام المطوّر وفق المقالة: اشتراك 3,000 روبية لكل وجه شهريًا، وحصة 1.5% من معاملات التعاونية، و1,500 روبية لكل شحن وسحب. التوقعات الكاملة في "], ["Prototipe demonstrasi. Data dan akun disimpan lokal di browser, belum ada server, enkripsi templat, maupun deteksi liveness; jangan dipakai untuk uang sungguhan.", "Demonstration prototype. Data and accounts are stored locally in the browser; there is no server, template encryption or liveness detection yet. Do not use it for real money.", "نموذج تجريبي. تُحفظ البيانات والحسابات محليًا في المتصفح، ولا يوجد خادم أو تشفير للقوالب أو كشف حيوية بعد. لا تستخدمه لأموال حقيقية."], ["Belum ada wajah yang terdaftar. Masuk dulu dengan NIS/NIP dan PIN, lalu minta admin mendaftarkan wajah di menu Registrasi wajah (tombol «Coba sebagai administrator»).", "No face is registered yet. Sign in with NIS/NIP and PIN first, then ask an admin to register your face in the Face registration menu (the «Try as administrator» button).", "لا يوجد وجه مسجّل بعد. ادخل أولًا بالرقم والرمز، ثم اطلب من المشرف تسجيل وجهك من قائمة تسجيل الوجه (زر «جرّب بصفة مشرف»)."], ["Absen dengan wajah dicocokkan dengan akun yang sedang masuk. Absen dengan PIN dicatat sebagai cadangan dan ditandai di rekap pengurus.", "Face check-in is matched to the signed-in account. PIN check-in is a backup and is flagged in the staff recap.", "يُطابَق الحضور بالوجه مع الحساب الحالي. الحضور بالرمز احتياطي ويُشار إليه في سجل المشرفين."], ["Kamera langsung memindai terus-menerus. Kotak hijau berarti wajah dikenali, kotak emas berarti belum terdaftar.", "The live camera scans continuously. A green box means the face is recognised, a gold box means not registered.", "تمسح الكاميرا المباشرة باستمرار. المربع الأخضر يعني أن الوجه معروف، والذهبي يعني غير مسجّل."], ["Wajah belum dikenali. Pastikan cahaya cukup dan hanya satu wajah di kamera, atau masuk dengan NIS/NIP dan PIN.", "Face not recognised yet. Make sure there is enough light and only one face in view, or sign in with NIS/NIP and PIN.", "لم يُتعرَّف على الوجه بعد. تأكد من كفاية الإضاءة ووجود وجه واحد فقط، أو ادخل بالرقم والرمز."], ["Ustadz yang bersangkutan telah memberi persetujuan pemrosesan data biometrik (UU No. 27/2022 PDP).", "The teacher has consented to biometric data processing (Law No. 27/2022 on Personal Data Protection).", "وافق الأستاذ على معالجة البيانات الحيوية (القانون رقم 27 لسنة 2022)."], ["Semua akun, absensi, jadwal, dan transaksi di browser ini akan dihapus dan diganti data contoh.", "All accounts, attendance, schedules and transactions in this browser will be deleted and replaced with sample data.", "ستُحذف كل الحسابات والحضور والجداول والمعاملات في هذا المتصفح وتُستبدل ببيانات تجريبية."], ["Data tersimpan di browser ini saja. Salin untuk cadangan, atau tempel cadangan lalu Pulihkan.", "Data is stored in this browser only. Copy it as a backup, or paste a backup and press Restore.", "تُحفظ البيانات في هذا المتصفح فقط. انسخها كنسخة احتياطية أو الصق نسخة ثم اضغط استعادة."], ["Wajah Anda belum terdaftar. Gunakan Absen dengan PIN atau minta pengurus mendaftarkan wajah.", "Your face is not registered. Use PIN check-in or ask staff to register it.", "وجهك غير مسجّل. استخدم الحضور بالرمز أو اطلب من المشرف تسجيله."], [". Tidak ada sesi yang sedang dibuka; pemindaian akan ditolak. Atur jam di Jadwal absensi.", ". No session is open; scans will be rejected. Set the times in Attendance schedule.", "‏. لا توجد جلسة مفتوحة وسيُرفض المسح. اضبط الأوقات في جدول الحضور."], ["Kamera bermasalah? Absen dengan NIS/NIP dan PIN (ditandai \"via PIN\" di rekap pengurus).", "Camera problem? Check in with NIS/NIP and PIN (flagged \"via PIN\" in the staff recap).", "مشكلة في الكاميرا؟ سجّل بالرقم والرمز (يُشار إليه «بالرمز» في سجل المشرفين)."], ["Wali santri telah memberi persetujuan pemrosesan data biometrik (UU No. 27/2022 PDP).", "The parent has consented to biometric data processing (Law No. 27/2022 on Personal Data Protection).", "وافق ولي الأمر على معالجة البيانات الحيوية (القانون رقم 27 لسنة 2022)."], ["Model AI masih dimuat, tunggu sebentar. Anda akan masuk otomatis saat wajah dikenali.", "The AI model is still loading, please wait. You will be signed in automatically once your face is recognised.", "النموذج ما زال قيد التحميل، انتظر قليلًا. ستدخل تلقائيًا عند التعرف على وجهك."], ["Penyimpanan browser tidak tersedia, data hanya bertahan sampai halaman ditutup.", "Browser storage is unavailable; data lasts only until the page is closed.", "مساحة تخزين المتصفح غير متاحة؛ تبقى البيانات حتى إغلاق الصفحة فقط."], [" beserta templat wajahnya akan dihapus. Riwayat transaksi tetap disimpan.", " and their face template will be deleted. Transaction history is kept.", " وقالب وجهه سيُحذفان. يبقى سجل المعاملات محفوظًا."], ["Hadapkan wajah ke kamera. Anda akan masuk otomatis saat wajah dikenali.", "Face the camera. You will be signed in automatically once your face is recognised.", "وجّه وجهك نحو الكاميرا. ستدخل تلقائيًا عند التعرف على وجهك."], ["Wajah tidak terdeteksi. Hadapkan wajah ke kamera dengan cahaya cukup.", "No face detected. Face the camera with enough light.", "لم يُكتشف وجه. وجّه وجهك للكاميرا في إضاءة كافية."], ["Sampel ini tampak orang berbeda dari sampel pertama. Ulangi rekam.", "This sample looks like a different person from the first. Record again.", "تبدو هذه العينة لشخص مختلف عن الأولى. أعد التسجيل."], [", bukan akun yang sedang masuk. Absen hanya untuk akun sendiri.", ", not the signed-in account. Check-in is only for your own account.", "، وليس الحساب الحالي. الحضور لحسابك فقط."], ["Absensi dan pembayaran nontunai pondok dengan pengenalan wajah", "Attendance and cashless payment for the boarding school with face recognition", "الحضور والدفع غير النقدي في المعهد بالتعرف على الوجه"], ["Belum ada wajah terdaftar. Daftarkan di menu Registrasi wajah.", "No faces registered yet. Register one in the Face registration menu.", "لا توجد وجوه مسجّلة. سجّل وجهًا من قائمة تسجيل الوجه."], ["Wajah tidak dikenali. Hubungi pengurus untuk absen manual.", "Face not recognised. Ask staff for manual check-in.", "لم يُتعرَّف على الوجه. راجع المشرف للتسجيل اليدوي."], ["Nama pengguna atau kata sandi salah untuk jenis akun ini.", "Wrong username or password for this account type.", "اسم المستخدم أو كلمة المرور خاطئة لهذا النوع من الحسابات."], ["Belum ada anak terhubung. Hubungkan anak di Akun saya.", "No child linked yet. Link a child in My account.", "لا يوجد ابن مرتبط بعد. اربط ابنك في حسابي."], [". Yang tidak memindai wajah sampai sesi ditutup tetap ", ". Anyone who has not scanned by the time the session closes stays ", "‏. ومن لم يمسح وجهه حتى إغلاق الجلسة يبقى "], [" untuk peragaan. Saldo dan riwayat asli tidak berubah.", " for demonstration. The real balance and history are unchanged.", " للعرض فقط. الرصيد والسجل الحقيقيان لا يتغيران."], ["Wajah tidak terbaca. Coba lagi atau masuk dengan PIN.", "Face not readable. Try again or sign in with a PIN.", "تعذّرت قراءة الوجه. حاول مجددًا أو ادخل بالرمز."], [" tersimpan. Tekan Rekam lagi untuk sampel berikutnya.", " saved. Press Record again for the next sample.", " تم حفظها. اضغط تسجيل مجددًا للعينة التالية."], ["Tiga sampel wajah terekam. Lengkapi data lalu simpan.", "Three face samples recorded. Fill in the details, then save.", "سُجّلت ثلاث عينات. أكمل البيانات ثم احفظ."], ["Belum ada transaksi atau absensi untuk digambarkan.", "No transactions or attendance to chart yet.", "لا توجد معاملات أو حضور للرسم بعد."], [" wajah. Pastikan hanya satu orang di depan kamera.", " faces. Make sure only one person is in front of the camera.", " وجوه. تأكد من وجود شخص واحد فقط أمام الكاميرا."], ["Wajah tidak dikenali. Coba lagi atau gunakan PIN.", "Face not recognised. Try again or use a PIN.", "لم يُتعرَّف على الوجه. حاول مجددًا أو استخدم الرمز."], [" diteruskan ke layanan disbursement. Sisa saldo ", " forwarded to the disbursement service. Remaining balance ", " أُحيل إلى خدمة الصرف. الرصيد المتبقي "], ["Belum ada anak terhubung. Tekan Hubungkan anak.", "No child linked yet. Press Link a child.", "لا يوجد ابن مرتبط بعد. اضغط ربط ابن."], ["Wajah tidak dikenali. Gunakan Bayar dengan PIN.", "Face not recognised. Use Pay with PIN.", "لم يُتعرَّف على الوجه. استخدم الدفع بالرمز."], ["Tidak bisa menghapus akun yang sedang dipakai.", "You cannot delete the account in use.", "لا يمكن حذف الحساب المستخدم حاليًا."], [". Di luar jam buka–tutup, pemindaian ditolak.", ". Outside the open–close hours, scans are rejected.", "‏. خارج ساعات الفتح والإغلاق يُرفض المسح."], ["Sambungkan webcam lalu tekan Nyalakan kamera.", "Connect a webcam, then press Turn on camera.", "وصّل كاميرا ثم اضغط تشغيل الكاميرا."], ["Belum ada sesi yang lewat sejak akun dibuat.", "No sessions have passed since the account was created.", "لم تمرّ جلسات منذ إنشاء الحساب."], ["Pilih barang di atas untuk mulai transaksi.", "Choose items above to start a transaction.", "اختر المنتجات أعلاه لبدء المعاملة."], ["\": urutan harus Buka ≤ Batas hadir ≤ Tutup.", "\": the order must be Open ≤ Present limit ≤ Close.", "\": يجب أن يكون الترتيب الفتح ≤ حدّ الحضور ≤ الإغلاق."], ["Tidak ada sesi absensi yang sedang dibuka.", "No attendance session is open.", "لا توجد جلسة حضور مفتوحة."], ["Nama pengguna atau kata sandi wali salah.", "Parent username or password is wrong.", "اسم المستخدم أو كلمة المرور لولي الأمر خاطئة."], ["Pustaka AI gagal dimuat (cek internet)", "AI library failed to load (check internet)", "تعذّر تحميل مكتبة الذكاء الاصطناعي (تحقق من الإنترنت)"], ["Transfer ke Virtual Account (simulasi)", "Transfer to Virtual Account (simulation)", "تحويل إلى الحساب الافتراضي (محاكاة)"], ["Model AI belum siap, tunggu sebentar.", "The AI model is not ready yet, please wait.", "النموذج غير جاهز بعد، انتظر قليلًا."], ["Harus ada minimal satu administrator.", "There must be at least one administrator.", "يجب وجود مشرف عام واحد على الأقل."], ["Batang emas = hari belanja tertinggi", "Gold bar = highest-spending day", "العمود الذهبي = أعلى يوم إنفاقًا"], ["Wajah tidak dikenali. Masuk dengan ", "Face not recognised. Sign in with ", " لم يُتعرَّف على الوجه. ادخل باستخدام "], ["Pembayaran VA terkonfirmasi. Saldo ", "VA payment confirmed. Balance of ", "تم تأكيد الدفع. رصيد "], ["Catat otomatis saat wajah dikenali", "Record automatically when a face is recognised", "تسجيل تلقائي عند التعرف على الوجه"], ["Wajah ini sudah terdaftar sebagai ", "This face is already registered as ", "هذا الوجه مسجّل مسبقًا باسم "], ["Terdaftar. Akun bisa masuk dengan ", "Registered. The account can sign in with ", " تم التسجيل. يمكن للحساب الدخول بـ "], ["Histori absensi (7 hari terakhir)", "Attendance history (last 7 days)", "سجل الحضور (آخر 7 أيام)"], ["Saldo tidak cukup untuk menarik ", "Insufficient balance to withdraw ", " الرصيد غير كافٍ لسحب "], ["Kata sandi (minimal 6 karakter)", "Password (at least 6 characters)", "كلمة المرور (6 أحرف على الأقل)"], ["Simulasikan pembayaran diterima", "Simulate payment received", "محاكاة استلام الدفع"], ["NIS atau PIN anak tidak cocok.", "The child's NIS or PIN does not match.", "رقم القيد أو الرمز غير مطابق."], ["PIN login & cadangan (4 angka)", "Login & backup PIN (4 digits)", "رمز الدخول والاحتياط (4 أرقام)"], ["Memuat model pengenal (6 MB)…", "Loading recognition model (6 MB)…", "جارٍ تحميل نموذج التعرف (6 ميغابايت)…"], ["Pilih jenis akun yang sesuai.", "Choose the matching account type.", "اختر نوع الحساب المناسب."], ["Biaya admin (ditanggung wali)", "Admin fee (paid by parent)", "رسوم الإدارة (على ولي الأمر)"], ["Bagian absensi, administrator", "Attendance office, administrator", "قسم الحضور، المشرف العام"], ["saldo seluruh santri & ustadz", "balances of all students & teachers", "أرصدة كل الطلاب والأساتذة"], ["Nama pengguna sudah dipakai.", "Username is already taken.", "اسم المستخدم مستخدم بالفعل."], ["Tempel data cadangan di sini", "Paste backup data here", "الصق النسخة الاحتياطية هنا"], ["dana titipan santri & ustadz", "deposits of students & teachers", "ودائع الطلاب والأساتذة"], ["Wajah tidak dikenali (jarak ", "Face not recognised (distance ", "لم يُتعرَّف على الوجه (المسافة "], ["Pesan untuk anak (opsional)", "Message for your child (optional)", "رسالة للابن (اختياري)"], ["PIN anak (untuk verifikasi)", "Child's PIN (for verification)", "رمز الابن (للتحقق)"], ["Jadwal & jeda waktu absensi", "Attendance schedule & time windows", "جدول الحضور ونوافذ الوقت"], ["Format cadangan tidak valid", "Invalid backup format", "صيغة النسخة الاحتياطية غير صالحة"], ["penjualan − bagi hasil 1,5%", "sales − 1.5% revenue share", "المبيعات − حصة 1.5%"], ["Absen mandiri (tanpa login)", "Self check-in (no login)", "الحضور الذاتي (بدون تسجيل دخول)"], ["Top-up dan penarikan saldo", "Balance top-up and withdrawal", "شحن الرصيد وسحبه"], ["Kalkulator Model POS Wajah", "Face POS Model Calculator", "حاسبة نموذج نقاط البيع بالوجه"], ["Ringkasan absensi hari ini", "Today's attendance summary", "ملخص حضور اليوم"], ["Histori top-up & penarikan", "Top-up & withdrawal history", "سجل الشحن والسحب"], ["Histori transaksi keuangan", "Financial transaction history", "سجل المعاملات المالية"], ["Coba langsung tanpa kata sandi", "Try it now without a password", "جرّب الآن دون كلمة مرور"], ["Akun contoh dibuat acak di peramban ini. Tekan salah satu tombol untuk masuk.", "Sample accounts are generated randomly in this browser. Press a button to sign in.", "تُنشأ الحسابات التجريبية عشوائيًا في هذا المتصفح. اضغط زرًا للدخول."], ["Coba sebagai ", "Try as ", "جرّب بصفة "], ["Hadapkan wajah ke kamera…", "Face the camera…", "وجّه وجهك نحو الكاميرا…"], ["Nominal minimal Rp10.000.", "Minimum amount is Rp10,000.", "الحد الأدنى للمبلغ 10,000 روبية."], ["Saldo tidak cukup. Saldo ", "Insufficient balance. Balance ", "الرصيد غير كافٍ. الرصيد "], ["Disbursement ke rekening ", "Disbursement to the account of ", "صرف إلى حساب "], ["Analitik 14 hari terakhir", "Analytics for the last 14 days", "التحليلات لآخر 14 يومًا"], ["Sholat Maghrib berjamaah", "Congregational Maghrib prayer", "صلاة المغرب جماعة"], ["bulan berjalan, simulasi", "current month, simulation", "الشهر الحالي، محاكاة"], ["Batal masuk dengan wajah", "Cancel face sign-in", "إلغاء الدخول بالوجه"], ["Model AI gagal dimuat: ", "AI model failed to load: ", "تعذّر تحميل النموذج: "], ["Wajah dikenali sebagai ", "Face recognised as ", "تم التعرّف على الوجه على أنه "], ["Tidak ada sesi absensi ", "No attendance session for ", " لا توجد جلسة حضور لـ "], ["Keranjang masih kosong.", "The basket is empty.", "السلة فارغة."], ["Bidang / mata pelajaran", "Field / subject", "التخصص / المادة"], ["Tengok sedikit ke kanan", "Turn slightly right", "أدر وجهك قليلًا لليمين"], ["Laporan keuangan pondok", "Boarding school financial report", "التقرير المالي للمعهد"], ["dari penjualan koperasi", "from cooperative sales", "من مبيعات التعاونية"], ["Isi data contoh 14 hari", "Fill 14 days of sample data", "ملء بيانات تجريبية لـ14 يومًا"], ["Kamera tidak ditemukan.", "Camera not found.", "لم يتم العثور على كاميرا."], ["Pilih jenis akun Anda.", "Choose your account type.", "اختر نوع حسابك."], ["Sholat Subuh berjamaah", "Congregational Fajr prayer", "صلاة الفجر جماعة"], ["Autentikasi alternatif", "Alternative authentication", "مصادقة بديلة"], [" termasuk biaya admin.", " including the admin fee.", " شاملة رسوم الإدارة."], ["Rekam wajah (3 sampel)", "Record face (3 samples)", "تسجيل الوجه (3 عينات)"], ["Tengok sedikit ke kiri", "Turn slightly left", "أدر وجهك قليلًا لليسار"], [" dikenali · kecocokan ", " recognised · match ", " تم التعرّف · المطابقة "], ["Pakai foto (cadangan)", "Use a photo (backup)", "استخدام صورة (احتياطي)"], ["Lihat histori lengkap", "View full history", "عرض السجل الكامل"], ["Administrasi keuangan", "Finance administration", "إدارة المالية"], ["Tatap lurus ke kamera", "Look straight at the camera", "انظر مباشرة إلى الكاميرا"], ["Pendapatan pengembang", "Developer revenue", "إيراد المطوّر"], ["pada laju belanja ini", "at this spending rate", "بهذا المعدل من الإنفاق"], ["Buat Virtual Account", "Create Virtual Account", "إنشاء حساب افتراضي"], ["Riwayat kiriman saya", "My transfer history", "سجل تحويلاتي"], ["Pindai wajah & catat", "Scan face & record", "مسح الوجه وتسجيل الحضور"], [". Setelahnya sampai ", ". After that until ", "‏. وبعده حتى "], ["Jadwal mengajar pagi", "Morning teaching schedule", "جدول التدريس الصباحي"], [" · terlambat sampai ", " · late until ", " · متأخر حتى "], [" yang sedang dibuka.", " is open.", " مفتوحة."], ["Kitab Durusul Lughah", "Durusul Lughah book", "كتاب دروس اللغة"], ["Administrator sistem", "System administrator", "مدير النظام"], ["NIS + PIN atau wajah", "NIS + PIN or face", "رقم القيد + الرمز أو الوجه"], ["NIP + PIN atau wajah", "NIP + PIN or face", "الرقم الوظيفي + الرمز أو الوجه"], ["Akun santri & ustadz", "Student & teacher accounts", "حسابات الطلاب والأساتذة"], ["Belum ada transaksi.", "No transactions yet.", "لا توجد معاملات بعد."], ["Total saldo pengguna", "Total user balances", "إجمالي أرصدة المستخدمين"], [" wajah × Rp3.000/bln", " faces × Rp3,000/month", " وجه × 3,000 روبية/شهر"], ["Biaya top-up & tarik", "Top-up & withdrawal fees", "رسوم الشحن والسحب"], ["Pindai wajah & absen", "Scan face & check in", "امسح الوجه وسجّل الحضور"], ["Dompet Wajah Santri", "Student Face Wallet", "محفظة وجه الطالب"], ["Total uang terkirim", "Total money sent", "إجمالي المال المرسل"], ["Hubungkan anak lain", "Link another child", "ربط ابن آخر"], ["NIS atau PIN salah.", "Wrong NIS or PIN.", "رقم القيد أو الرمز خاطئ."], ["Menyalakan kamera…", "Starting camera…", "جارٍ تشغيل الكاميرا…"], ["Masuk dengan wajah", "Sign in with face", "الدخول بالوجه"], ["Absen dengan wajah", "Check in with face", "تسجيل الحضور بالوجه"], ["Kirim uang ke anak", "Send money to child", "إرسال مال إلى الابن"], ["Total dibayar wali", "Total paid by parent", "إجمالي ما يدفعه ولي الأمر"], ["Belum ada kiriman.", "No transfers yet.", "لا توجد تحويلات بعد."], ["Bayar dengan wajah", "Pay with face", "الدفع بالوجه"], ["PIN harus 4 angka.", "The PIN must be 4 digits.", "يجب أن يكون الرمز 4 أرقام."], [" + PIN atau wajah.", " + PIN or face.", " + الرمز أو الوجه."], ["Penjualan koperasi", "Cooperative sales", "مبيعات التعاونية"], ["Penjualan hari ini", "Today's sales", "مبيعات اليوم"], ["Kehadiran per hari", "Attendance per day", "الحضور اليومي"], [" diterima. Saldo ", " received. Balance of ", " تم استلامه. رصيد "], ["Absensi kehadiran", "Attendance", "سجل الحضور"], ["belum rekam wajah", "face not recorded", "لم يُسجَّل الوجه"], ["Air mineral 600ml", "Mineral water 600ml", "مياه معدنية 600 مل"], ["Kenali dari wajah", "Identify by face", "التعرف من الوجه"], [". Saldo dipotong ", ". Balance is deducted by ", "‏. يُخصم من الرصيد "], ["PIN pemilik saldo", "Balance owner's PIN", "رمز صاحب الرصيد"], ["Bagian pengasuhan", "Care office", "قسم الرعاية"], ["Hapus semua data?", "Delete all data?", "حذف كل البيانات؟"], ["Akun ditambahkan.", "Account added.", "تمت إضافة الحساب."], ["Riwayat transaksi", "Transaction history", "سجل المعاملات"], ["Histori penjualan", "Sales history", "سجل المبيعات"], ["belum ada belanja", "no purchases yet", "لا مشتريات بعد"], ["Saldo cukup untuk", "Balance lasts", "الرصيد يكفي"], ["Hadir tepat waktu", "Present on time", "حضور في الوقت"], ["Hapus data contoh", "Delete sample data", "حذف البيانات التجريبية"], ["Memuat model AI…", "Loading AI model…", "جارٍ تحميل نموذج الذكاء الاصطناعي…"], ["Memuat detektor…", "Loading detector…", "جارٍ تحميل كاشف الوجوه…"], ["Memuat landmark…", "Loading landmarks…", "جارٍ تحميل نقاط الوجه…"], ["Daftar akun wali", "Register a parent account", "تسجيل حساب ولي أمر"], ["Kata sandi / PIN", "Password / PIN", "كلمة المرور / الرمز"], [" atau PIN salah.", " or PIN is wrong.", " أو الرمز خاطئ."], ["Absen dengan PIN", "Check in with PIN", "تسجيل الحضور بالرمز"], ["Jadwal disimpan.", "Schedule saved.", "تم حفظ الجدول."], ["Kelas pagi (KMI)", "Morning class (KMI)", "الفصل الصباحي (KMI)"], [" · hadir sampai ", " · present until ", " · حاضر حتى "], ["Bayar dengan PIN", "Pay with PIN", "الدفع بالرمز"], [". Silakan top-up", ". Please top up", "‏. يرجى الشحن"], ["Registrasi wajah", "Face registration", "تسجيل الوجه"], ["Bendahara pondok", "School treasurer", "أمين صندوق المعهد"], ["Hapus semua data", "Delete all data", "حذف كل البيانات"], [" tarik × Rp1.500", " withdrawals × Rp1,500", " سحب × 1,500 روبية"], ["Kehadiran 7 hari", "7-day attendance", "حضور 7 أيام"], ["Belanja per hari", "Spending per day", "الإنفاق اليومي"], ["Pesan untuk anak", "Message for child", "رسالة للابن"], ["Kembali ke login", "Back to sign in", "العودة لتسجيل الدخول"], ["Nyalakan kamera", "Turn on camera", "تشغيل الكاميرا"], [" anak terhubung", " children linked", " أبناء مرتبطون"], ["Rekap kehadiran", "Attendance recap", "ملخص الحضور"], ["Santri & ustadz", "Students & teachers", "الطلاب والأساتذة"], ["Sudah tercatat ", " Already recorded ", " سُجّل مسبقًا "], ["Santri / ustadz", "Student / teacher", "طالب / أستاذ"], ["Deterjen sachet", "Detergent sachet", "كيس منظّف"], ["Penarikan saldo", "Balance withdrawal", "سحب الرصيد"], ["Saldo awal (Rp)", "Opening balance (Rp)", "الرصيد الافتتاحي (روبية)"], [" sudah dipakai.", " is already in use.", " مستخدم بالفعل."], ["Data dipulihkan", "Data restored", "تمت استعادة البيانات"], ["Langganan wajah", "Face subscription", "اشتراك الوجه"], ["Bagi hasil 1,5%", "1.5% revenue share", "حصة الإيراد 1.5%"], ["Total penjualan", "Total sales", "إجمالي المبيعات"], ["belanja & tarik", "purchases & withdrawals", "مشتريات وسحوبات"], ["Grafik memakai ", "The charts use ", "تستخدم الرسوم "], ["Belanja 14 hari", "14-day spending", "إنفاق 14 يومًا"], ["Belum terdaftar", "Not registered", "غير مسجّل"], ["Matikan kamera", "Turn off camera", "إيقاف الكاميرا"], ["Daftar & masuk", "Register & sign in", "تسجيل ودخول"], ["Riwayat 7 hari", "Last 7 days", "آخر 7 أيام"], ["Kirim uang ke ", "Send money to ", "إرسال مال إلى "], ["Hubungkan anak", "Link a child", "ربط ابن"], ["Hak pengembang", "Developer share", "حصة المطوّر"], ["Absen sebelum ", "Checking in before the ", "تسجيل الحضور قبل "], ["Jadwal absensi", "Attendance schedule", "جدول الحضور"], [" (batas hadir ", " (present limit ", " (حدّ الحضور "], ["Kasir koperasi", "Cooperative cashier", "كاشير التعاونية"], [" melalui wali.", " via the parent.", " عبر ولي الأمر."], ["). Sisa saldo ", "). Remaining balance ", "). الرصيد المتبقي "], ["Bagian absensi", "Attendance office", "قسم الحضور"], ["Jabatan / unit", "Position / unit", "المنصب / الوحدة"], ["Sampel wajah: ", "Face samples: ", "عينات الوجه: "], ["Akun pengelola", "Staff accounts", "حسابات المشرفين"], ["Saldo koperasi", "Cooperative balance", "رصيد التعاونية"], ["tidak didukung", "not supported", "غير مدعوم"], ["Masuk ke akun", "Sign in", "تسجيل الدخول"], ["Nama pengguna", "Username", "اسم المستخدم"], ["PIN (4 angka)", "PIN (4 digits)", "الرمز (4 أرقام)"], ["Diterima anak", "Received by child", "يستلمه الابن"], ["Kiriman wali ", "Parent transfer ", "تحويل من ولي الأمر "], ["Simpan jadwal", "Save schedule", "حفظ الجدول"], ["Belajar malam", "Evening study", "الدراسة المسائية"], [" Berikutnya: ", " Next: ", " التالية: "], [" · kecocokan ", " · match ", " · المطابقة "], ["Total belanja", "Shopping total", "إجمالي المشتريات"], ["Top-up via VA", "Top up via VA", "شحن عبر الحساب الافتراضي"], [" ke rekening ", " to the account of ", " إلى حساب "], ["Administrator", "Administrator", "المشرف العام"], ["Cadangan data", "Data backup", "النسخ الاحتياطي"], ["Data disalin.", "Data copied.", "تم نسخ البيانات."], ["Akun koperasi", "Cooperative account", "حساب التعاونية"], ["% tepat waktu", "% on time", "% في الوقت"], [" terlambat · ", " late · ", " متأخر · "], ["Hari terboros", "Highest-spending day", "أكثر الأيام إنفاقًا"], ["Absen Mandiri", "Self Check-in", "الحضور الذاتي"], ["Absen mandiri", "Self check-in", "الحضور الذاتي"], ["Nominal (Rp)", "Amount (Rp)", "المبلغ (روبية)"], ["Rapat ustadz", "Teachers' meeting", "اجتماع الأساتذة"], [" · sekarang ", " · now ", " · الآن "], [" Sisa saldo ", " Remaining balance ", " الرصيد المتبقي "], ["Nasi bungkus", "Packed rice", "أرز معبّأ"], ["Gorengan (3)", "Fried snacks (3)", "مقليات (3)"], ["Nama lengkap", "Full name", "الاسم الكامل"], ["Dana titipan", "Deposited funds", "الأموال المودعة"], ["Top-up masuk", "Top-ups received", "الشحن الوارد"], [" belum hadir", " absent", " غائب"], ["Saldo harian", "Daily balance", "الرصيد اليومي"], [" · terendah ", " · lowest ", " · الأدنى "], ["Pilih kamera", "Choose camera", "اختر الكاميرا"], ["Saring peran", "Filter by role", "تصفية حسب الدور"], ["Batas hadir", "Present limit", "حدّ الحضور"], ["Belum hadir", "Absent", "غائب"], ["Tambah sesi", "Add session", "إضافة جلسة"], ["Pembayaran ", "Payment ", "الدفع "], [" berhasil (", " succeeded (", " تم ("], ["Sabun mandi", "Bath soap", "صابون استحمام"], ["Wali santri", "Parent", "ولي الأمر"], ["Hapus akun?", "Delete account?", "حذف الحساب؟"], ["Tambah akun", "Add account", "إضافة حساب"], ["Uang keluar", "Money out", "الخارج"], ["data contoh", "sample data", "بيانات تجريبية"], ["Terdeteksi ", " Detected ", "تم اكتشاف "], ["Kata sandi", "Password", "كلمة المرور"], ["Absen saya", "My attendance", "حضوري"], ["Kirim uang", "Send money", "إرسال مال"], [" sekarang ", " is now ", " أصبح "], ["Saldo anak", "Child balance", "رصيد الابن"], ["semua anak", "all children", "كل الأبناء"], ["Keterangan", "Details", "التفاصيل"], [" tercatat ", " is recorded as ", " يُسجَّل "], ["Kelas sore", "Afternoon class", "الفصل المسائي"], ["PIN salah.", "Wrong PIN.", "الرمز خاطئ."], ["Buku tulis", "Notebook", "دفتر"], ["Pasta gigi", "Toothpaste", "معجون أسنان"], ["Salin data", "Copy data", "نسخ البيانات"], [" transaksi", " transactions", " معاملة"], ["Uang masuk", "Money in", "الداخل"], ["rata-rata ", "average ", "المتوسط "], ["Tertinggi ", "Highest ", "الأعلى "], ["tanpa nama", "unnamed", "بلا اسم"], ["Persentase", "Percentage", "النسبة"], [" dan PIN.", " and PIN.", " والرمز."], ["Akun saya", "My account", "حسابي"], [". Pesan: ", ". Message: ", "‏. الرسالة: "], ["Akun wali", "Parent account", "حساب ولي الأمر"], [" · saldo ", " · balance ", " · الرصيد "], ["Hubungkan", "Link", "ربط"], ["Nama wali", "Parent name", "اسم ولي الأمر"], ["Terlambat", "Late", "متأخر"], ["Sesi baru", "New session", "جلسة جديدة"], ["Sekarang ", "Now ", "الآن "], ["Kosongkan", "Clear", "تفريغ"], [", kurang ", ", short by ", "، الناقص "], ["Teh kotak", "Boxed tea", "شاي معلّب"], [" + biaya ", " + fee ", " + رسوم "], [" menarik ", " withdraws ", " يسحب "], ["Otorisasi", "Authorise", "تفويض"], ["Terdaftar", "Registered", "مسجّل"], [" top-up, ", " top-ups, ", " شحن، "], ["Penarikan", "Withdrawals", "السحوبات"], [" hadir · ", " present · ", " حاضر · "], ["Memindai…", "Scanning…", "جارٍ المسح…"], ["Periksa \"", "Check \"", "تحقق من \""], ["NIS / NIP", "NIS / NIP", "رقم القيد / الرقم الوظيفي"], ["Penerima", "Recipient", "المستلم"], ["Kiriman ", "Transfer ", "تحويل "], [" kiriman", " transfers", " تحويلات"], ["NIS anak", "Child's NIS", "رقم قيد الابن"], ["PIN Anda", "Your PIN", "رمزك"], [" via PIN", " via PIN", " بالرمز"], ["Roti isi", "Filled bread", "خبز محشو"], ["Susu UHT", "UHT milk", "حليب معقّم"], ["Koperasi", "Cooperative", "التعاونية"], ["Pulihkan", "Restore", "استعادة"], ["(contoh)", "(sample)", "(تجريبي)"], ["AI siap", "AI ready", "الذكاء الاصطناعي جاهز"], [" untuk ", " for ", " لـ "], ["Tanggal", "Date", "التاريخ"], ["Nominal", "Amount", "المبلغ"], [" pukul ", " at ", " الساعة "], ["pribadi", "themselves", "شخصي"], ["Lainnya", "Other", "أخرى"], ["Sampel ", "Sample ", "العينة "], ["Laporan", "Report", "التقارير"], ["Belanja", "Purchase", "مشتريات"], ["Keluar", "Sign out", "خروج"], ["Total ", "Total ", "الإجمالي "], ["Status", "Status", "الحالة"], [" buka ", " opens ", " تفتح "], ["Pulpen", "Pen", "قلم"], ["Santri", "Student", "طالب"], ["Ustadz", "Teacher", "أستاذ"], ["Asrama", "Dormitory", "السكن"], ["Simpan", "Save", "حفظ"], ["Top-up", "Top-up", "شحن"], [" belum", " not yet", " لم يحضر"], ["Dibuat", "Created", "أُنشئ"], ["Daftar", "Register", "تسجيل"], ["Peran", "Role", "الدور"], ["Waktu", "Time", "الوقت"], ["Jenis", "Type", "النوع"], ["Hadir", "Present", "حاضر"], ["Tutup", "Close", "الإغلاق"], ["Buka ", "Opens ", "يفتح "], ["Absen", "Check in", "تسجيل الحضور"], ["Batal", "Cancel", "إلغاء"], ["Tarik", "Withdraw", "سحب"], ["Kelas", "Class", "الفصل"], ["Semua", "All", "الكل"], ["Wajah", "Face", "الوجه"], ["Belum", "Not yet", "ليس بعد"], ["Saldo", "Balance", "الرصيد"], ["Hapus", "Delete", "حذف"], ["Akun ", "Account ", "حساب "], ["/hari", "/day", "/يوم"], [" hari", " days", " يومًا"], ["Masuk", "Sign in", "دخول"], ["Kirim", "Send", "إرسال"], ["Sesi", "Session", "الجلسة"], ["Buka", "Open", "الفتح"], ["Nama", "Name", "الاسم"], ["Jam", "Hour", "الساعة"], ["PIN", "PIN", "الرمز"], [" rb", " k", " ألف"]];
+let LG='id';const orig=new WeakMap(),last=new WeakMap();let busy=false;
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const MAP={en:[],ar:[]};
+DICT.forEach(r=>{[1,2].forEach(i=>{const k=r[0];const edge=/^[\p{L}]/u.test(k)&&k.length<=14;const eend=/[\p{L}]$/u.test(k)&&k.length<=14;MAP[i==1?'en':'ar'].push([new RegExp((edge?'(?<![\\p{L}])':'')+esc(k)+(eend?'(?![\\p{L}])':''),'gu'),r[i]])})});
+function tr(s,l){if(l==='id')return s;let o=s;for(const [re,v] of MAP[l]){if(!/[A-Za-z]/.test(o))break;o=o.replace(re,v)}return o}
+function doText(n){const cur=n.data;if(last.has(n)&&last.get(n)===cur){}else orig.set(n,cur);const o=orig.get(n);const v=tr(o,LG);if(v!==cur){busy=true;n.data=v;busy=false}last.set(n,v)}
+const ATT=['placeholder','aria-label','title'];
+function doEl(e){for(const a of ATT){if(!e.hasAttribute||!e.hasAttribute(a))continue;const k='_o_'+a;if(!e[k]||e[k+'v']!==e.getAttribute(a))e[k]=e.getAttribute(a);const v=tr(e[k],LG);if(v!==e.getAttribute(a)){busy=true;e.setAttribute(a,v);busy=false}e[k+'v']=e.getAttribute(a)}}
+function walk(root){if(root.nodeType===3){if(root.data.trim())doText(root);return}if(root.nodeType!==1)return;if(/^(SCRIPT|STYLE)$/.test(root.tagName))return;doEl(root);root.childNodes.forEach(walk)}
+const mo=new MutationObserver(ms=>{if(busy)return;for(const m of ms){if(m.type==='characterData')m.target.data.trim()&&doText(m.target);else if(m.type==='attributes')doEl(m.target);else m.addedNodes.forEach(walk)}});
+function setLang(l){if(!MAP[l]&&l!=='id')l='id';LG=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';walk(document.body);document.title=tr('Dompet Wajah Santri',l);document.querySelectorAll('#lgsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));try{localStorage.setItem('i2-lang',l)}catch(e){}}
+function setMode(m){if(m==='dark'||m==='light')document.documentElement.dataset.theme=m}
+const sw=document.createElement('div');sw.id='lgsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','Language');sw.style.cssText='display:flex;gap:2px;margin-inline-end:6px';
+[['id','ID'],['en','EN'],['ar','ع']].forEach(([l,t])=>{const b=document.createElement('button');b.type='button';b.dataset.l=l;b.textContent=t;b.setAttribute('translate','no');b.style.cssText='min-width:34px;padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer';b.onclick=()=>setLang(l);sw.appendChild(b)});
+const me=document.querySelector('.me');me&&me.prepend(sw);
+const st=document.createElement('style');st.textContent='#lgsw button.on{background:var(--gold,#d9a21b);color:#0a1a3a;border-color:transparent}[dir=rtl] table{direction:rtl}';document.head.appendChild(st);
+mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATT});
+addEventListener('message',e=>{const d=e.data;if(d&&d.syeema){if(d.lang)setLang(d.lang);if(d.mode)setMode(d.mode)}});
+try{const m=localStorage.getItem('i2-mode');m&&setMode(m);const l=localStorage.getItem('i2-lang');l&&l!=='id'&&setLang(l)}catch(e){}
+try{parent!==window&&parent.postMessage({syeemaReady:1},'*')}catch(e){}
+})();
+</script>
+</body>
+</html>
