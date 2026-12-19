@@ -18,7 +18,7 @@ Proyek Supabase: **Website science** (`rxfmwgubbmwlyxeefbdk`). Skema ada di `sup
 
 - Prototipe wajah memakai face-api.js dari cdn.jsdelivr.net dan kamera peramban (perlu HTTPS). Semua datanya tersimpan di peramban pengunjung saja. Akun contoh dibuat dengan PIN/kata sandi acak di peramban, dan pengunjung masuk lewat tombol "Coba sebagai ...".
 - Video penjelasan `video/penjelasan.mp4` belum ada; Beranda menampilkan "Video penjelasan segera hadir". Setelah video diunggah ke folder `video/`, isi `VIDEO_SRC` di `index.html` dengan `'video/penjelasan.mp4'`.
-- Unggahan foto di Galeri hanya tersimpan di peramban pengunjung (IndexedDB), tidak dibagikan.
+- Galeri menampilkan foto tetap `foto/galeri-N.jpg` (ukuran penuh, maks. 1440 px) dan `foto/galeri-N-kecil.jpg` (gambar kecil). Pengunjung tidak bisa mengunggah foto. Untuk menambah foto: simpan kedua ukuran di `foto/`, tambahkan namanya ke `GAL` di `index.html`, dan tambahkan keterangannya ke `gal` di tiap bahasa (id, en, ar).
 
 ## Mencoba di komputer
 
